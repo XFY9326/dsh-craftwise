@@ -1,6 +1,6 @@
 ---
 name: craftwise-quality
-description: 编写回归测试、设置增量质量门禁、审查变更或判断修复是否有效时使用。
+description: 设计测试、配置门禁、审查代码差异或验证修复时使用。
 ---
 
 # 证明行为而非证明跑过命令

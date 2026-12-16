@@ -1,6 +1,6 @@
 ---
 name: craftwise-development
-description: 当需要在代码库中实现功能、修复缺陷、重构既有逻辑或兼容迁移接口并验证改动时使用。
+description: 实际定位代码根因、实现功能、重构或迁移接口时使用。
 ---
 
 # 让一次代码变更有可复现的证据

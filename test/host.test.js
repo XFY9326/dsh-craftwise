@@ -44,6 +44,18 @@ test('project overrides follow cwd, not scope history; reload invalidates both r
   assert.ok(await ctx.skills.get('craftwise-frontend',{scope:child,cwd:a}))
 })
 
+test('disabling every module preserves Core and does not remove unrelated providers', async () => {
+  const ctx = await host()
+  const modules = Object.fromEntries((await readdir('skills')).map(dir => [dir.slice('craftwise-'.length), false]))
+  ctx.skills.register({ name: 'local-guide', description: 'Project instructions', source: 'runtime', content: 'Local' })
+  const fiber = ctx.plugin(plugin, { modules })
+  await fiber
+  assert.deepEqual((await ctx.skills.list()).map(skill => skill.name), ['local-guide'])
+  assert.ok((await ctx.systemPrompt.assemble()).sections.some(section => section.name === 'craftwise:core'))
+  await fiber.dispose()
+  assert.equal((await ctx.skills.get('local-guide')).content, 'Local')
+})
+
 test('catalog is compact and every bundled skill resolves its own body and local references offline',async t => {
   const ctx = await host()
   await ctx.plugin(plugin,{})

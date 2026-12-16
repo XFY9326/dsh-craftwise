@@ -1,6 +1,6 @@
 ---
 name: craftwise-knowledge
-description: 需要把散落的项目资料整理为可查证的知识库、操作指南或决策记录时使用。
+description: 审查或更新 README、项目文档、知识库、接入指南和决策记录时使用。
 ---
 
 # 让下一位读者能独立完成任务
