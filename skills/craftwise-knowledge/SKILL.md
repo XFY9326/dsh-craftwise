@@ -18,7 +18,7 @@ description: 项目接入、README 与文档治理：更新权威来源。
 
 AGENTS.md 只放项目特有约束、导航和检查入口。业务规则看已确认的领域文档，接口与数据结构引用契约及迁移，依赖看锁文件，操作命令看脚本。不要手抄模块数量、行号或进度；容量上限与法定保留期等有业务意义的数字必须有依据。直接写当前有效结论，过程留在 Git 或 Harness；原始调研、任务总结不默认入库。重要债务在可发现的 Issue 或现有入口记录原因、影响、风险和解除条件。广泛重组或删除有价值资料先取得授权。
 
-新项目（Greenfield）先做一个入口和一个能回答真实问题的条目。已有项目（Brownfield）先从常用入口追到代码、测试、决策和维护者，标记重复与失效关系；先修一条查询路径，保留旧入口，不因格式偏好全库搬迁。
+新项目（Greenfield）先识别业务目标、环境约束、技术栈、必要工程入口和最小知识结构。已有项目（Brownfield）先从常用入口追到代码、测试、决策和维护者，了解实际架构、真实兼容需求和质量检查，标记重复与失效关系；先修一条查询路径，不因格式偏好全库搬迁。复用仍有效的项目知识，避免每次进入全量扫描。每次变更判断是否影响长期知识；有影响时优先修改或替换权威来源，清理过时内容，更新必要引用，无影响不生成新文档。
 
 若需要人和代理跨工具共享，可采用 [Open Knowledge Format（OKF）原始介绍](https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing/) 的目录组织方式。先核对项目采用的[规范版本](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md)，每个概念独立写为 Markdown，在 YAML 前置区标明 `type`，例如 `type: Procedure`；用相对链接连接上位概念与相关流程，在目录索引放入口。沿索引实际走到来源，检查悬空链接和无人引用的条目。格式检查通过不代表内容可信。
 
