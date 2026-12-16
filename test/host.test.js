@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readdir, readFile, realpath } from 'node:fs/promises'
+import { resolve, sep } from 'node:path'
+import { Context } from '@deepseek-ai/cordis'
+import Skills, { BUNDLED_SKILL_RANK } from '@deepseek-ai/dsh-skill'
+import { bindScopeParent } from '@deepseek-ai/dsh-scope'
+import { SessionDataService } from '@deepseek-ai/dsh-session-data'
+import Projections from '@deepseek-ai/dsh-session-projection'
+import Prompt from '@deepseek-ai/dsh-system-prompt'
+import * as plugin from 'dsh-craftwise'
+
+async function host() {
+  const ctx = new Context()
+  for (const service of [SessionDataService, Projections, Prompt, Skills]) await ctx.plugin(service, {})
+  return ctx
+}
+
+test('project overrides follow cwd, not scope history; reload invalidates both registries', async () => {
+  const ctx = await host()
+  const root = {}, child = {}, other = {}
+  bindScopeParent(child, root)
+  const a = resolve('a'), b = resolve('b')
+  const core = async scope => (await ctx.systemPrompt.assemble({scope})).sections.filter(s => s.name === 'craftwise:core')
+  const fiber = ctx.plugin(plugin, {modules:{product:false},projects:{[a]:{product:true,frontend:false}}})
+  await fiber
+  for (const scope of [root, child, other]) {
+    const sections = await core(scope)
+    assert.equal(sections.length, 1)
+    assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 700)
+    for (const [cwd, expected] of [[a,true],[b,false],[resolve(a,'sub'),false],[a,true]]) {
+      const options = {scope,cwd}
+      const list = await ctx.skills.list(options)
+      assert.equal(list.some(s => s.name === 'craftwise-frontend'), !expected)
+      assert.equal(Boolean(await ctx.skills.get('craftwise-product',options)),expected)
+    }
+    assert.equal(await ctx.skills.get('craftwise-product',{scope,cwd:a,host:'remote'}),undefined)
+  }
+  await fiber.dispose()
+  assert.deepEqual(await core(child),[])
+  assert.deepEqual(await ctx.skills.list({scope:child,cwd:a}),[])
+  await ctx.plugin(plugin,{})
+  assert.equal((await core(child)).length,1)
+  assert.ok(await ctx.skills.get('craftwise-frontend',{scope:child,cwd:a}))
+})
+
+test('catalog is compact and every bundled skill resolves its own body and local references offline',async t => {
+  const ctx = await host()
+  await ctx.plugin(plugin,{})
+  const list = await ctx.skills.list()
+  assert.deepEqual(list.map(s=>s.name),(await readdir('skills')).sort())
+  const size = list.reduce((n,s)=>n+s.description.length,0)
+  t.diagnostic(`Descriptions: ${size} characters`)
+  assert.ok(size < 900)
+  for(const item of list) {
+    assert.ok(!('content' in item))
+    const skill = await ctx.skills.get(item.name)
+    const base = await realpath(`skills/${item.name}`)
+    assert.equal(await realpath(skill.resourceBase.path),base)
+    const file = await readFile(resolve(base,'SKILL.md'),'utf8')
+    assert.equal(skill.content,file.split(/^---\r?$/m).slice(2).join('---').trim())
+    assert.match(skill.content,/^# /)
+    for(const [,link] of skill.content.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) {
+      assert.ok((await realpath(resolve(base,link.split('#')[0]))).startsWith(base+sep))
+    }
+  }
+  assert.equal(BUNDLED_SKILL_RANK,600)
+})
+
+test('reject invalid module names, ambiguous paths and non-boolean values', () => {
+  assert.throws(()=>plugin.Config({modules:{quality:'off'}}))
+  for(const config of [{modules:{typo:false}},{projects:{relative:{}}},{projects:{[resolve('.')]:{},[resolve('.')+'/.']:{}}}]) {
+    assert.throws(()=>plugin.apply(new Context(),plugin.Config(config)),/Craftwise/)
+  }
+})

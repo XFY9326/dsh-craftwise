@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-craftwise
+      name: dsh-craftwise
+      config: {}
