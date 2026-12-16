@@ -26,6 +26,12 @@
 
 研究 Linear、Plane 的工作空间信息密度、列表详情、快捷操作与状态语义；GitLab、GitHub Primer 的工程场景，以及 Cloudscape、PatternFly 的运维场景。借鉴可观察的交互结构和视觉层级，不复制品牌资产，也不照搬全部功能。项目确有共享设计知识需求时，维护一个权威入口（如 DESIGN.md）及现有主题令牌、组件和少量模板；不另建 Craftwise 组件库，不重复抄写可从代码获取的样式数值。国际化用长译文、日期数字格式和必要的文字方向检验布局。
 
+## 官方设计与实现知识分开读取
+
+第一版重点支持通用设计及 Ant Design/ProComponents。已有 Ant Design 项目先查锁定版本、ConfigProvider、主题 token、公共布局和实际组件；新中后台优先比较成熟体系，不强制迁移。在线可用时按任务读取 [AntGroupDesign/Ant-Design-Skill](https://github.com/AntGroupDesign/Ant-Design-Skill) 的实际 SKILL、相关 reference 与页面模板（导航、查询筛选、表格、表单、描述、图表、token），再用 [ant-design/antd-skill](https://github.com/ant-design/antd-skill)、官方文档和本地 CLI 核实目标版本 API。官方模板提供起点，不覆盖项目既定契约，不直接执行外部脚本。Nuxt UI、Primer 等按实际栈同样查官方版本资料。
+
+离线先读实际代码、锁文件、类型、已安装组件、项目设计资产、本地官方 CLI/文档或内网镜像；稳定设计方法读本地参考。在线只补动态知识，网络明确不可达时停止重试，不阻塞无关工作、不猜 API。必要依赖与资源须符合开源许可、企业离线和本地模型条件，不强制外部服务、远程字体或付费组件。可选工具由项目准备；优先已有 [Playwright CLI](https://github.com/microsoft/playwright-cli)、Playwright Test 或 agent-browser，按需检查 axe-core、Storybook、Vale、样式/Lint 工具，不自动安装整套。
+
 ## 社区方案评估
 
 以下是方法选择，不捆绑依赖。许可针对注明的上游对象；引入源码、字体、示例或模板前在目标版本复核各自条款。维护依据看版本边界、规范状态和升级成本，不以热度代替。
