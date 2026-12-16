@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { isAbsolute, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import type { SkillCandidate, SkillLookupOptions } from '@deepseek-ai/dsh-skill'
 import type {} from '@deepseek-ai/dsh-system-prompt'
@@ -30,10 +30,10 @@ const rules = {
 
 type Switches = Record<string, boolean>
 interface Options { modules: Switches; projects: Record<string, Switches> }
-const switches = Schema.dict(Schema.boolean())
+const switches = Schema.dict(Schema.boolean().required(), Schema.union(Object.keys(rules)))
 export const Config = Schema.object({
-  modules: switches.default({}).description('Module defaults (enabled unless false)'),
-  projects: Schema.dict(switches).default({}).description('Overrides by exact absolute local working directory'),
+  modules: switches.default({}).description('默认全开，使用短键 / Enabled by default, e.g. {"frontend":false}'),
+  projects: Schema.dict(switches).default({}).description('本地绝对目录精确覆盖 / Exact local cwd, e.g. {"/work/console":{"frontend":true}}'),
 })
 
 // The package owns this narrow header format. Never parse workspace instructions here.
@@ -46,22 +46,14 @@ function entry(id: string, rule: string) {
     name: skill, description: `${header[2]} ${rule}`, provider: name, source: 'bundled',
     rank: 600, // DSH BUNDLED_SKILL_RANK; avoid loading a second runtime registry.
     invocation: { modelInvocable: true, userInvocable: true },
-    path, resourceBase: { kind: 'directory', path: resolve(path, '..') }, locator: id,
+    path, resourceBase: { kind: 'directory', path: dirname(path) }, locator: id,
   }
   return { id, candidate, load: async () => (await readFile(path, 'utf8')).slice(header[0].length).trim() }
 }
 
-function validate(flags: Switches) {
-  for (const id of Object.keys(flags)) {
-    if (!Object.hasOwn(rules, id)) throw new Error(`Unknown Craftwise module: ${id}`)
-  }
-}
-
 export function apply(ctx: Context, { modules, projects }: Options) {
-  validate(modules)
   const overrides = new Map<string, Switches>()
   for (const [cwd, flags] of Object.entries(projects)) {
-    validate(flags)
     if (!isAbsolute(cwd) || overrides.has(resolve(cwd))) throw new Error(`Invalid or duplicate Craftwise directory: ${cwd}`)
     overrides.set(resolve(cwd), flags)
   }

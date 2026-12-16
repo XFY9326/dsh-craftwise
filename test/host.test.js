@@ -68,8 +68,11 @@ test('catalog is compact and every bundled skill resolves its own body and local
 })
 
 test('reject invalid module names, ambiguous paths and non-boolean values', () => {
-  assert.throws(()=>plugin.Config({modules:{quality:'off'}}))
-  for(const config of [{modules:{typo:false}},{projects:{relative:{}}},{projects:{[resolve('.')]:{},[resolve('.')+'/.']:{}}}]) {
+  for (const modules of [{quality:'off'}, {quality:null}, {'craftwise-frontend':false}]) {
+    assert.throws(() => plugin.Config({modules}))
+    assert.throws(() => plugin.Config({projects:{[resolve('.')]:modules}}))
+  }
+  for(const config of [{projects:{relative:{}}},{projects:{[resolve('.')]:{},[resolve('.')+'/.']:{}}}]) {
     assert.throws(()=>plugin.apply(new Context(),plugin.Config(config)),/Craftwise/)
   }
 })
