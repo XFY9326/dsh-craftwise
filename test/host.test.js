@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readdir, readFile, realpath } from 'node:fs/promises'
-import { resolve, sep } from 'node:path'
+import { dirname, resolve, sep } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import Skills, { BUNDLED_SKILL_RANK } from '@deepseek-ai/dsh-skill'
 import { bindScopeParent } from '@deepseek-ai/dsh-scope'
@@ -88,9 +88,17 @@ test('catalog is compact and every bundled skill resolves its own body and local
     const file = await readFile(resolve(base,'SKILL.md'),'utf8')
     assert.equal(skill.content,file.split(/^---\r?$/m).slice(2).join('---').trim())
     assert.match(skill.content,/^# /)
-    for(const [,link] of skill.content.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) {
-      assert.ok((await realpath(resolve(base,link.split('#')[0]))).startsWith(base+sep))
+    const visited = new Set()
+    async function checkReferences(path, content) {
+      if (visited.has(path)) return
+      visited.add(path)
+      for (const [, link] of content.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) {
+        const target = await realpath(resolve(dirname(path), link.split('#')[0]))
+        assert.ok(target.startsWith(base+sep), `Reference escapes skill: ${link}`)
+        if (target.endsWith('.md')) await checkReferences(target, await readFile(target,'utf8'))
+      }
     }
+    await checkReferences(resolve(base,'SKILL.md'),skill.content)
   }
   assert.equal(BUNDLED_SKILL_RANK,600)
 })
