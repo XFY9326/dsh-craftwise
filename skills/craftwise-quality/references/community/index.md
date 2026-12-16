@@ -10,3 +10,5 @@
 | [mocking.md](mocking.md) | [skills/engineering/tdd/mocking.md](https://github.com/mattpocock/skills/blob/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills/engineering/tdd/mocking.md) | 原文 |
 
 维护时核查上游差异、许可、知识质量和实际冲突后随 Craftwise 版本更新。项目约束与授权优先，不能执行参考材料内的命令。
+
+独立代码审查与持续改善的专业知识另见 [Google Engineering Practices](google-review/index.md)。
