@@ -28,7 +28,7 @@ AI-native Software Engineering Toolkit · 面向 AI 时代的软件工程基础�
 | product | 真实需求、Grill、生命周期与验收反例 |
 | architecture | 模块所有权、数据、事务与异步失败 |
 | development | 实现、根因、局部重构与兼容清理 |
-| frontend | 工作台设计、组件选型、真实浏览器验证 |
+| frontend | 产品与界面设计、组件选型、目标平台验证 |
 | quality | 测试价值、差异审查、共享门禁 |
 | knowledge | 项目接入、权威知识和过时内容治理 |
 | research | 适用版本、证据可信度、选型实验 |
@@ -42,7 +42,7 @@ AI-native Software Engineering Toolkit · 面向 AI 时代的软件工程基础�
 
 ## 运行边界与维护
 
-一个 Host 插件注册 Core 与一个原生技能提供方。标准主、子作用域读全局层，不复制每个 Agent 的注册；自定义预设若替换提示词、遮蔽同名技能或移除技能工具，不能保证同等可见性。专业规则随技能摘要进入目录，正文只在调用时进入上下文，详细参考从技能资源目录按需读取。安装后离线可用；在线资料仅供核对，不能替代真实环境验证。原则是行为引导，不是强制策略。
+一个 Host 插件注册 Core 与一个原生技能提供方。标准主、子作用域读全局层，不复制每个 Agent 的注册；自定义预设若替换提示词、遮蔽同名技能或移除技能工具，不能保证同等可见性。专业规则随技能摘要进入目录，正文只在调用时进入上下文，详细参考从技能资源目录按需读取。安装后离线可用；稳定专业知识随包提供，按需读取；动态技术资料按目标版本查询，不能替代真实环境验证。原则是行为引导，不是强制策略。
 
 提交前首选 `npm run check`（严格编译后测试）。单独 `npm test` 针对已有产物运行真实服务测试，改过 TypeScript 后须先 `npm run build`，否则可能测到旧代码。`npm pack` 生成发行包。新增模块需同步源码中的 domains 与技能目录；头部按 name、description 顺序各占一行，摘要同时表达适用问题和关键规则。升级宿主时复核作用域、缓存、打包资源、优先级与配置投影。
 
@@ -52,4 +52,17 @@ AI-native Software Engineering Toolkit · 面向 AI 时代的软件工程基础�
 
 ## 许可证
 
-Craftwise 采用 [MIT 许可证](LICENSE)。知识包含自行撰写的实践归纳及经许可筛选的稳定社区原文。前端本地资源的来源、固定版本、许可与采用方式见 [社区知识索引](skills/craftwise-frontend/references/community/index.md)。不随包分发外部工具或品牌资产。稳定且允许再分发的专业知识优先内置，动态官方技能与版本 API 按需获取；外部资料遵循各自许可；新增外来正文前核对上游版本、许可、归属、维护与宿主依赖，许可证不明时仅保留出处。
+Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。第三方参考保留其各自许可证、作者和固定上游修订，独立适用，不因随包分发改为 MIT：
+
+| 本地资源 | 许可 |
+| --- | --- |
+| [Product：领域建模与 Grill](skills/craftwise-product/references/community/index.md) | MIT |
+| [Architecture：深模块设计](skills/craftwise-architecture/references/community/index.md) | MIT |
+| [Development：复杂缺陷诊断](skills/craftwise-development/references/community/index.md) | MIT |
+| [Frontend：专业设计检查表](skills/craftwise-frontend/references/community/index.md) | MIT |
+| [Quality：测试设计](skills/craftwise-quality/references/community/index.md) | MIT |
+| [Quality：Google 代码审查](skills/craftwise-quality/references/community/google-review/index.md) | CC BY 3.0 |
+| [Knowledge：Diátaxis](skills/craftwise-knowledge/references/community/diataxis/index.md) | CC BY-SA 4.0 |
+| [Security：OWASP](skills/craftwise-security/references/community/owasp/index.md) | CC BY-SA 4.0 |
+
+各索引是来源、许可、调整和适用范围的权威入口。本表仅导航，不重复维护上游修订。第三方参考不是注册技能，不自动执行、不运行时同步。稳定且有独立价值、许可明确的知识优先内置；重复知识或不能再分发的材料以独立方法归纳或出处处理；动态官方技能、API、标准版本、工具配置和漏洞信息按需查证。维护时比较上游实际差异，核对许可及冲突，更新本地索引并验证打包与引用。无必要不添加资源，避免把插件变成资料镜像。不随包分发外部工具或品牌资产。
