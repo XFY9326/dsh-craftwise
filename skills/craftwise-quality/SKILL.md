@@ -1,6 +1,6 @@
 ---
 name: craftwise-quality
-description: 设计测试、配置门禁、审查代码差异或验证修复时使用。
+description: 测试设计、代码审查与增量门禁：验证失败路径。
 ---
 
 # 证明行为而非证明跑过命令

@@ -1,6 +1,6 @@
 ---
 name: craftwise-delivery
-description: 构建、配置、运行诊断、升级依赖、迁移发布与恢复时使用。
+description: 构建、诊断、依赖与迁移发布：核实恢复条件。
 ---
 
 # 每一步都能判断继续还是停止

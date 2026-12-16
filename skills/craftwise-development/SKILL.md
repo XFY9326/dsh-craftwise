@@ -1,6 +1,6 @@
 ---
 name: craftwise-development
-description: 实际定位代码根因、实现功能、重构或迁移接口时使用。
+description: 编码、重构和迁移：从复现定位根因。
 ---
 
 # 让一次代码变更有可复现的证据

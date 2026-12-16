@@ -1,6 +1,6 @@
 ---
 name: craftwise-knowledge
-description: 审查或更新 README、项目文档、知识库、接入指南和决策记录时使用。
+description: 项目接入、README 与文档治理：更新权威来源。
 ---
 
 # 让下一位读者能独立完成任务

@@ -1,6 +1,6 @@
 ---
 name: craftwise-research
-description: 需要检索多方资料、核查争议说法或为方案选择提供可追溯证据时使用。
+description: 调研选型与 PoC：区分上游声明和目标实证。
 ---
 
 # 从要做的决定倒推证据

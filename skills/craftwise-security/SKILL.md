@@ -1,6 +1,6 @@
 ---
 name: craftwise-security
-description: 设计授权与租户隔离、处理敏感数据、约束 Agent 工具执行或验证安全修复时使用。
+description: 安全审查与执行：核验服务端授权、隔离和敏感数据。
 ---
 
 # 把权限落实到每一次副作用

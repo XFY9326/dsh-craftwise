@@ -1,6 +1,6 @@
 ---
 name: craftwise-collaboration
-description: 需要多人或多代理分工、管理工作区与提交权限、控制模型额度或跨会话交接时使用。
+description: 多代理、模型和交接：按收益委派，按逻辑提交。
 ---
 
 # 让接手者知道该做什么、不能动什么

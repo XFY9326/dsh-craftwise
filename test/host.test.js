@@ -22,15 +22,22 @@ test('project overrides follow cwd, not scope history; reload invalidates both r
   bindScopeParent(child, root)
   const a = resolve('a'), b = resolve('b')
   const core = async scope => (await ctx.systemPrompt.assemble({scope})).sections.filter(s => s.name === 'craftwise:core')
-  const fiber = ctx.plugin(plugin, {modules:{product:false},projects:{[a]:{product:true,frontend:false}}})
+  const fiber = ctx.plugin(plugin, {
+    modules: {product:false, quality:false},
+    projects: {[a]:{product:true, frontend:false}},
+  })
   await fiber
   for (const scope of [root, child, other]) {
     const sections = await core(scope)
     assert.equal(sections.length, 1)
-    assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 700)
+    assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 450)
     for (const [cwd, expected] of [[a,true],[b,false],[resolve(a,'sub'),false],[a,true]]) {
       const options = {scope,cwd}
       const list = await ctx.skills.list(options)
+      // A partial project override must not reset unspecified flags to enabled.
+      assert.equal(list.some(s => s.name === 'craftwise-quality'), false)
+      assert.equal(await ctx.skills.get('craftwise-quality', options), undefined)
+      assert.ok(list.some(s => s.name === 'craftwise-security'))
       assert.equal(list.some(s => s.name === 'craftwise-frontend'), !expected)
       assert.equal(Boolean(await ctx.skills.get('craftwise-product',options)),expected)
     }
@@ -63,7 +70,7 @@ test('catalog is compact and every bundled skill resolves its own body and local
   assert.deepEqual(list.map(s=>s.name),(await readdir('skills')).sort())
   const size = list.reduce((n,s)=>n+s.description.length,0)
   t.diagnostic(`Descriptions: ${size} characters`)
-  assert.ok(size < 900)
+  assert.ok(size < 300)
   for(const item of list) {
     assert.ok(!('content' in item))
     const skill = await ctx.skills.get(item.name)

@@ -1,6 +1,6 @@
 ---
 name: craftwise-architecture
-description: 当需要设计或评审软件架构、划分模块与数据边界、比较技术方案或记录架构决策时使用。
+description: 架构取舍与模块设计：明确数据归属和事务边界。
 ---
 
 # 用关键场景检验架构决策
