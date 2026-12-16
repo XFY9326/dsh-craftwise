@@ -2,6 +2,10 @@
   "name": "dsh-craftwise",
   "version": "0.1.1",
   "description": "Craftwise — AI-native Software Engineering Toolkit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XFY9326/dsh-craftwise.git"
+  },
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
