@@ -16,32 +16,41 @@ async function host() {
   return ctx
 }
 
-test('project overrides follow cwd, not scope history; reload invalidates both registries', async () => {
+test('project overrides inherit by directory, not scope history; reload invalidates both registries', async () => {
   const ctx = await host()
   const root = {}, child = {}, other = {}
   bindScopeParent(child, root)
-  const a = resolve('a'), b = resolve('b')
+  const a = resolve('a'), b = resolve('b'), nested = resolve(a,'sub')
   const core = async scope => (await ctx.systemPrompt.assemble({scope})).sections.filter(s => s.name === 'craftwise:core')
   const fiber = ctx.plugin(plugin, {
     modules: {product:false, quality:false},
-    projects: {[a]:{product:true, frontend:false}},
+    projects: {[a]:{product:true, frontend:false}, [nested]:{frontend:true}},
   })
   await fiber
   for (const scope of [root, child, other]) {
     const sections = await core(scope)
     assert.equal(sections.length, 1)
     assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 450)
-    for (const [cwd, expected] of [[a,true],[b,false],[resolve(a,'sub'),false],[a,true]]) {
+    const cases = [
+      [a,true,false], [b,false,true], [resolve('ab'),false,true],
+      [resolve(a,'ordinary'),true,false], [nested,true,true],
+      [resolve(nested,'deep'),true,true], [undefined,false,true], [a,true,false],
+    ]
+    for (const [cwd, product, frontend] of cases) {
       const options = {scope,cwd}
       const list = await ctx.skills.list(options)
-      // A partial project override must not reset unspecified flags to enabled.
+      // Nested partial overrides inherit other flags; unrelated paths do not.
       assert.equal(list.some(s => s.name === 'craftwise-quality'), false)
       assert.equal(await ctx.skills.get('craftwise-quality', options), undefined)
       assert.ok(list.some(s => s.name === 'craftwise-security'))
-      assert.equal(list.some(s => s.name === 'craftwise-frontend'), !expected)
-      assert.equal(Boolean(await ctx.skills.get('craftwise-product',options)),expected)
+      for (const [key, expected] of [['product',product],['frontend',frontend]]) {
+        assert.equal(list.some(s => s.name === `craftwise-${key}`), expected)
+        assert.equal(Boolean(await ctx.skills.get(`craftwise-${key}`,options)),expected)
+      }
     }
-    assert.equal(await ctx.skills.get('craftwise-product',{scope,cwd:a,host:'remote'}),undefined)
+    const remote = {scope,cwd:nested,host:'remote'}
+    assert.equal(await ctx.skills.get('craftwise-product',remote),undefined)
+    assert.ok(await ctx.skills.get('craftwise-frontend',remote))
   }
   await fiber.dispose()
   assert.deepEqual(await core(child),[])
