@@ -1,0 +1,38 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { summarize } from '../scripts/measure.js'
+
+const event = (type, data = {}) => ({type, data})
+const sample = [
+  {type:'session', version:4}, event('model/selection', {model:'deepseek-flash'}), event('turn/start'),
+  event('step/start'),
+  event('assistant/message', {step:1, message:{content:[{type:'reasoning'}, {type:'reasoning'}]},
+    usage:{inputTokens:10, cacheReadTokens:20, outputTokens:5, totalTokens:35, reasoningTokens:3}}),
+  event('tool/call', {step:1, callId:'a', name:'skill', arguments:'{"name":"craftwise-product"}'}),
+  event('tool/call', {step:1, callId:'b', name:'read', arguments:'private'}),
+  event('tool/result', {message:{toolCallId:'b', isError:true}}),
+  event('tool/result', {message:{toolCallId:'a', isError:false}}), event('step/end'),
+  event('step/start'), event('assistant/message', {step:2, message:{content:[{type:'text'}]},
+    usage:{inputTokens:5, cacheReadTokens:40, outputTokens:7, totalTokens:52}}), event('step/end'),
+  event('turn/end', {reason:{kind:'completed'}}),
+]
+
+test('join parallel calls by ID, count reasoning steps once and preserve unknown usage', () => {
+  const report = summarize(sample)
+  assert.deepEqual(report.calls, [
+    {step:1, tool:'skill', skill:'craftwise-product', failed:false},
+    {step:1, tool:'read', skill:undefined, failed:true},
+  ])
+  assert.equal(report.reasoningSteps, 1)
+  assert.equal(report.steps, 2)
+  assert.equal(report.reasoning, null)
+  assert.equal(report.cacheRead, 60)
+  assert.equal(report.total, 87)
+  assert.ok(!JSON.stringify(report).includes('private'))
+})
+
+test('reject incomplete and multi-turn samples instead of undercounting', () => {
+  assert.throws(() => summarize(sample.slice(0,-1)), /completed turn/)
+  assert.throws(() => summarize([...sample, event('turn/start')]), /completed turn/)
+  assert.throws(() => summarize(sample.filter(e => e.type !== 'tool/result')), /tool trace/)
+})
