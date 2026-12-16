@@ -35,6 +35,8 @@
 
 ## 标准与社区实践取舍
 
+稳定授权与供应链知识已内置：[OWASP 专业安全参考](community/owasp/index.md)。按实际风险选读；当前漏洞、标准版本及工具配置仍查目标版本。
+
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)及[版本发布](https://github.com/OWASP/ASVS/releases)：以 5.0.0 为示例基线，适合把 Web 应用授权、数据保护和日志要求变成测试。采用时核对正式版本和条目标识，标明适用性及例外；不要混用不同版本的编号。项目内容为 CC BY-SA 4.0，此处只给独立案例，不转录条目。它不能替团队决定撤权时效。
 - [NIST SSDF 1.1，SP 800-218 正式版](https://csrc.nist.gov/pubs/sp/800/218/final)：用组织准备、软件保护、安全生产和问题响应分配责任。例如权限变更要同时有人维护策略、保护构建产物、验证行为、跟踪撤权问题。流程证据不等于运行时控制。维护时区分正式出版物和修订草案，引用按 NIST 出版声明处理。
 - [Trail of Bits 修复验证证据模型](https://github.com/trailofbits/skills/blob/main/plugins/post-patch-validation/skills/post-patch-validation/references/evidence-model.md)：借鉴区分代码检查、构建和运行观察的做法，只采用证据分级思路，不引入执行脚本。社区分支可能变化，若另行采用需锁定修订并核对插件许可和执行权限。
