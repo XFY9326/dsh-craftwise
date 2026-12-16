@@ -26,9 +26,18 @@ test('join parallel calls by ID, count reasoning steps once and preserve unknown
   assert.equal(report.reasoningSteps, 1)
   assert.equal(report.steps, 2)
   assert.equal(report.reasoning, null)
+  assert.equal(report.firstPrompt, 30)
   assert.equal(report.cacheRead, 60)
   assert.equal(report.total, 87)
   assert.ok(!JSON.stringify(report).includes('private'))
+})
+
+test('missing usage is not mistaken for a free response', () => {
+  const report = summarize(sample.map(e => e.type === 'assistant/message'
+    ? event(e.type, {...e.data, usage:undefined}) : e))
+  assert.equal(report.firstPrompt, null)
+  assert.equal(report.total, null)
+  assert.equal(report.output, null)
 })
 
 test('reject incomplete and multi-turn samples instead of undercounting', () => {

@@ -25,11 +25,14 @@ export function summarize([header, ...events]) {
     return {step: call.step, tool: call.name, skill, failed: result.isError}
   })
   // Preserve unknown counters. Reasoning is not an additional charge on top of output.
-  const sum = key => messages.length && messages.every(m => Number.isSafeInteger(m.usage?.[key]) && m.usage[key] >= 0)
+  const sum = key => messages.every(m => Number.isSafeInteger(m.usage?.[key]) && m.usage[key] >= 0)
     ? messages.reduce((total, m) => total + m.usage[key], 0) : null
+  const first = messages[0].usage
   return {
     label: data('subagent/descriptor')[0]?.label,
-    model: models[0].model,
+    provider: models[0].provider, model: models[0].model,
+    firstPrompt: Number.isSafeInteger(first?.totalTokens) && Number.isSafeInteger(first.outputTokens)
+      ? first.totalTokens - first.outputTokens : null,
     steps: steps.length, responses: messages.length,
     reasoningSteps: new Set(messages.filter(m => m.message.content.some(block => block.type === 'reasoning')).map(m => m.step)).size,
     input: sum('inputTokens'), cacheRead: sum('cacheReadTokens'), cacheWrite: sum('cacheWriteTokens'),
