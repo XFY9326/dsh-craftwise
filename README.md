@@ -62,7 +62,7 @@ Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。第三方参考
 | [Product：领域建模与 Grill](skills/craftwise-product/references/community/index.md) | MIT |
 | [Architecture：深模块设计](skills/craftwise-architecture/references/community/index.md) | MIT |
 | [Development：复杂缺陷诊断](skills/craftwise-development/references/community/index.md) | MIT |
-| [Design：专业设计检查表](skills/craftwise-design/references/community/index.md) | MIT |
+| [Design：信息架构、交互](skills/craftwise-design/references/interaction.md)及[视觉、内容](skills/craftwise-design/references/visual-content.md) | MIT |
 | [Quality：测试设计](skills/craftwise-quality/references/community/index.md) | MIT |
 | [Quality：Google 代码审查](skills/craftwise-quality/references/community/google-review/index.md) | CC BY 3.0 |
 | [Knowledge：Diátaxis](skills/craftwise-knowledge/references/community/diataxis/index.md) | CC BY-SA 4.0 |
