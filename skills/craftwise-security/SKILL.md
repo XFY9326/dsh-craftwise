@@ -1,6 +1,6 @@
 ---
 name: craftwise-security
-description: 安全设计、信任边界、访问控制与供应链。
+description: 权限、信任边界、敏感数据、外部副作用或供应链风险时使用：安全设计与验证。
 ---
 
 # 把权限落实到每一次副作用

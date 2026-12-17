@@ -1,6 +1,6 @@
 ---
 name: craftwise-research
-description: 调研选型与 PoC：区分上游声明和目标实证。
+description: 陌生或易变技术、选型、兼容性或证据不足时使用：资料核查、比较与 PoC。
 ---
 
 # 从要做的决定倒推证据

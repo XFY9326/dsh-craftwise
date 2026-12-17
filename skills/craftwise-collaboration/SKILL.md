@@ -1,6 +1,6 @@
 ---
 name: craftwise-collaboration
-description: 多代理、模型和交接：按收益委派，按逻辑提交。
+description: 多 Agent 分工、共享契约、模型额度、交接或逻辑提交时使用：协作与集成。
 ---
 
 # 让接手者知道该做什么、不能动什么
