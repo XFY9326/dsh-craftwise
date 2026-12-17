@@ -31,6 +31,8 @@ test('project overrides inherit by directory, not scope history; reload invalida
     const sections = await core(scope)
     assert.equal(sections.length, 1)
     assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 450)
+    assert.match(sections[0].text, /任务开始及变化时主动加载相关技能正文/)
+    assert.match(sections[0].text, /主动发现用户工具，优先适用高级能力/)
     const cases = [
       [a,true,false], [b,false,true], [resolve('ab'),false,true],
       [resolve(a,'ordinary'),true,false], [nested,true,true],
@@ -78,6 +80,21 @@ test('design and frontend are independently discoverable and loadable', async ()
       assert.equal(list.some(skill => skill.name === name), expected)
       assert.equal(Boolean(await ctx.skills.get(name, options)), expected)
     }
+  }
+})
+
+test('execution is independently enabled and obeys directory overrides', async () => {
+  const ctx = await host()
+  const a = resolve('execution-enabled'), b = resolve(a,'disabled')
+  await ctx.plugin(plugin, {modules:{execution:false}, projects:{[a]:{execution:true}, [b]:{execution:false}}})
+  for (const [options, expected] of [
+    [{cwd:a},true], [{cwd:resolve(a,'nested')},true], [{cwd:b},false],
+    [{cwd:a,host:'remote'},false], [{},false],
+  ]) {
+    const list = await ctx.skills.list(options)
+    assert.equal(list.some(s => s.name === 'craftwise-execution'),expected)
+    assert.equal(Boolean(await ctx.skills.get('craftwise-execution',options)),expected)
+    assert.ok(await ctx.skills.get('craftwise-collaboration',options))
   }
 })
 
