@@ -1,6 +1,6 @@
 ---
 name: craftwise-security
-description: 安全审查与执行：核验服务端授权、隔离和敏感数据。
+description: 安全设计、信任边界、访问控制与供应链。
 ---
 
 # 把权限落实到每一次副作用
