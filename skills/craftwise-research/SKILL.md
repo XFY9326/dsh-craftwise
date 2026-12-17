@@ -1,6 +1,6 @@
 ---
 name: craftwise-research
-description: 陌生或易变技术、选型、兼容性或证据不足时使用：资料核查、比较与 PoC。
+description: 事实或版本不确定、陌生或易变技术、选型、兼容性或证据不足时使用：资料核查、比较与 PoC。
 ---
 
 # 从要做的决定倒推证据
