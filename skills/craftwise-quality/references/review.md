@@ -8,6 +8,8 @@
 
 本节改编自 Google [The Standard of Code Review](https://github.com/google/eng-practices/blob/3bb3ec25b3b0199f4940b1aa75f0ac5c5753301c/review/reviewer/standard.md) 与 [What to look for in a code review](https://github.com/google/eng-practices/blob/3bb3ec25b3b0199f4940b1aa75f0ac5c5753301c/review/reviewer/looking-for.md)，归属 Google，CC BY 3.0，见 [许可](LICENSE.google-review)。本节为适配 Craftwise 的方法归纳，删除组织专属审批、工作流、风格与强制步骤；其他自有内容仍采用 MIT。
 
+对结构变化，追踪代表性消费者和业务规则的权威位置，比较改动前后的依赖、错误语义、副作用及独立验证能力。警惕功能正确却增加重复知识、穿透边界或无收益间接层的变更；也警惕以拆文件、减行数或增加架构检查冒充改善。合法等价重构应通过行为测试，实际违反边界的反例应被适用检查捕获。审查范围外的问题按实际影响报告，不借审查授权改代码。
+
 ## 可选复用：Alibaba Open Code Review
 
 已有 [OCR](https://github.com/alibaba/open-code-review)（Apache-2.0）且获授权时，可复用其差异清单、路径规则及审查委托能力。原生审查可能使用独立提供方；委托不等于原生模型流水线，也不保证宿主推理离线。先核对代码可发送的范围和实际安装版本，具体命令、参数和输出结构以本地帮助及版本资料为准；外链仅供可选补证。不自动安装、换模型或索取密钥。
