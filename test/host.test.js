@@ -30,10 +30,7 @@ test('project overrides inherit by directory, not scope history; reload invalida
   for (const scope of [root, child, other]) {
     const sections = await core(scope)
     assert.equal(sections.length, 1)
-    assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 480)
-    assert.match(sections[0].text, /主动按需加载可用技能正文；变化或纠正重判，复用有效知识/)
-    assert.match(sections[0].text, /主动发现用户工具，优先适用高级能力/)
-    assert.match(sections[0].text, /反思重要得失，复用已证经验，按授权沉淀与演进技能/)
+    assert.ok(sections[0].text.trim())
     const cases = [
       [a,true,false], [b,false,true], [resolve('ab'),false,true],
       [resolve(a,'ordinary'),true,false], [nested,true,true],
@@ -133,23 +130,38 @@ test('disabling every module preserves Core and does not remove unrelated provid
   assert.equal((await ctx.skills.get('local-guide')).content, 'Local')
 })
 
-test('catalog is compact and every bundled skill resolves its own body and local references offline',async t => {
+test('bundled catalog exposes metadata and loads complete local resources offline', async t => {
   const ctx = await host()
   await ctx.plugin(plugin,{})
   const list = await ctx.skills.list()
-  assert.deepEqual(list.map(s=>s.name),(await readdir('skills')).sort())
-  const size = list.reduce((n,s)=>n+s.description.length,0)
-  t.diagnostic(`Descriptions: ${size} characters`)
-  // Routing quality is evaluated in real sessions; character count is diagnostic only.
-  for (const item of list) assert.ok(item.description.trim())
-  for(const item of list) {
+  const names = new Set(list.map(s => s.name))
+  assert.equal(names.size, list.length)
+  assert.deepEqual(names, new Set(await readdir('skills')))
+  const core = (await ctx.systemPrompt.assemble()).sections.find(s => s.name === 'craftwise:core')
+  assert.ok(core?.text.trim())
+  t.diagnostic(`Core: ${core.text.length} characters; descriptions: ${list.reduce((n, s) => n + s.description.length, 0)} characters`)
+  // Size and prose are not behavioral guarantees. Compare delivered assets to
+  // their authoritative files, not a second copy of the instructions.
+  for (const item of list) {
+    assert.ok(item.description.trim())
     assert.ok(!('content' in item))
+    assert.equal(item.provider, plugin.name)
+    assert.equal(item.source, 'bundled')
+    assert.equal(item.invocation.modelInvocable, true)
+    assert.equal(item.invocation.userInvocable, true)
     const skill = await ctx.skills.get(item.name)
+    assert.ok(skill?.content.trim())
     const base = await realpath(`skills/${item.name}`)
-    assert.equal(await realpath(skill.resourceBase.path),base)
-    const file = await readFile(resolve(base,'SKILL.md'),'utf8')
-    assert.equal(skill.content,file.split(/^---\r?$/m).slice(2).join('---').trim())
-    assert.match(skill.content,/^# /)
+    assert.equal(skill.resourceBase.kind, 'directory')
+    assert.equal(await realpath(skill.resourceBase.path), base)
+    const path = resolve(base, 'SKILL.md')
+    assert.equal(await realpath(skill.path), path)
+    const file = await readFile(path, 'utf8')
+    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(file)
+    assert.ok(frontmatter, `Missing frontmatter: ${item.name}`)
+    const description = frontmatter[1].split(/\r?\n/).find(line => line.startsWith('description: '))?.slice('description: '.length)
+    assert.equal(item.description, description)
+    assert.equal(skill.content, file.slice(frontmatter[0].length).trim())
     const visited = new Set()
     async function checkReferences(path, content) {
       if (visited.has(path)) return
@@ -162,15 +174,47 @@ test('catalog is compact and every bundled skill resolves its own body and local
     }
     await checkReferences(resolve(base,'SKILL.md'),skill.content)
   }
-  assert.equal(BUNDLED_SKILL_RANK,600)
 })
 
-test('reject invalid module names, ambiguous paths and non-boolean values', () => {
+test('bundled skills respect native provider precedence and disabling never hides another provider', async () => {
+  const ctx = await host()
+  const competing = 'precedence-fixture'
+  const entries = [
+    { name: 'craftwise-product', rank: BUNDLED_SKILL_RANK - 1 },
+    { name: 'craftwise-quality', rank: BUNDLED_SKILL_RANK + 1 },
+  ].map(entry => ({
+    ...entry, provider: competing, source: 'bundled', description: 'Competing provider',
+    invocation: { modelInvocable: true, userInvocable: true }, locator: entry.name,
+  }))
+  ctx.skills.registerProvider(() => ({
+    name: competing,
+    async list() { return entries },
+    async get(candidate) { return { ...candidate, content: 'Competing body' } },
+  }))
+  const fiber = ctx.plugin(plugin, {})
+  await fiber
+  assert.equal((await ctx.skills.get('craftwise-product')).provider, competing)
+  assert.equal((await ctx.skills.get('craftwise-quality')).provider, plugin.name)
+  await fiber.dispose()
+  const disabled = ctx.plugin(plugin, { modules: { quality: false } })
+  await disabled
+  assert.equal((await ctx.skills.get('craftwise-quality')).content, 'Competing body')
+  await disabled.dispose()
+  assert.equal((await ctx.skills.get('craftwise-product')).content, 'Competing body')
+})
+
+test('reject invalid module names, ambiguous paths and non-boolean values', async () => {
   for (const modules of [{quality:'off'}, {quality:null}, {'craftwise-frontend':false}]) {
     assert.throws(() => plugin.Config({modules}))
     assert.throws(() => plugin.Config({projects:{[resolve('.')]:modules}}))
   }
-  for(const config of [{projects:{relative:{}}},{projects:{[resolve('.')]:{},[resolve('.')+'/.']:{}}}]) {
-    assert.throws(()=>plugin.apply(new Context(),plugin.Config(config)),/Craftwise/)
+  const ctx = await host()
+  for (const config of [{projects:{relative:{}}}, {projects:{[resolve('.')]:{}, [resolve('.')+'/.']:{}}}]) {
+    const options = plugin.Config(config)
+    assert.throws(() => plugin.apply(ctx, options))
+    assert.deepEqual(await ctx.skills.list(), [])
+    assert.ok(!(await ctx.systemPrompt.assemble()).sections.some(s => s.name === 'craftwise:core'))
   }
+  await ctx.plugin(plugin, {})
+  assert.ok(await ctx.skills.get('craftwise-product'))
 })

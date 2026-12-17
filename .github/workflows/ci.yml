@@ -61,11 +61,11 @@ jobs:
           tar -tzf "$archive" | cut -d/ -f2- | sort > "$RUNNER_TEMP/packed"
           { git ls-files LICENSE README.md package.json cordis.patch.yml icon.svg locale skills; echo dist/index.js; } | sort > "$RUNNER_TEMP/expected"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/packed"
-          # Reuse the catalog integration test against the actual packed files,
-          # with dependencies already available, not the source skill tree.
+          # Reuse the host integration suite against the actual packed files,
+          # not a title filter that could silently select no tests after renaming.
           bundle=$(mktemp -d "$RUNNER_TEMP/craftwise-bundle.XXXXXX")
           tar -xzf "$archive" -C "$bundle"
           ln -s "$PWD/node_modules" "$bundle/package/node_modules"
           cp test/host.test.js "$bundle/package/host.test.js"
           cd "$bundle/package"
-          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" node --test --test-name-pattern="catalog is compact" host.test.js
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" node --test host.test.js
