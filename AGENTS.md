@@ -7,3 +7,4 @@
 - 稳定知识本地自足，直接引用相关本地参考；外链仅供出处、可选拓展与动态事实补证。优先吸收第三方方法，不复制 SKILL 或多级索引，遵循 [README 的知识与许可策略](README.md#许可证与第三方知识出处)。
 - 根据真实使用证据改善：区分知识内容、技能触发、模型、工具、项目规则、环境反馈与偶发错误。仅在维护授权内改动内置知识；优先替换、整合或移除已证冗余方法。重要行为变更按 [test/evaluation.md](test/evaluation.md) 比较基线与候选；未运行模型对照不能宣称收益。
 - 变更后按影响范围验证，提交前使用 `npm run check`；修改发行内容时按 [.github/workflows/ci.yml](.github/workflows/ci.yml) 核对包与离线读取。宿主集成测试验证实际注册、配置、资源、优先级和生命周期，不绑定非契约性的 Core/技能文案或人为字符阈值；模型行为按 [test/evaluation.md](test/evaluation.md) 的可观察证据判断。维护评估脚本时依据目标 DSH 版本的真实事件和用量语义，未知值、失败和不支持样本不得伪装成完整结果。
+- CI 版本矩阵中的 `cordis`、`@deepseek-ai/cordis-plugin-loader` 与 `schemastery` 必须成组匹配；更新任一版本后按工作流的安装步骤重放全部候选版本。

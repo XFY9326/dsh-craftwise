@@ -16,14 +16,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The loader must stay within cordis's peer range; schemastery follows it.
           - dsh: 0.3.0-rc.1
             cordis: 4.2.0
+            cordis_plugin_loader: 1.2.0
             schemastery: 3.20.0
           - dsh: 0.3.0-rc.2
             cordis: 4.2.0
+            cordis_plugin_loader: 1.2.0
             schemastery: 3.20.0
           - dsh: 0.3.0-rc.3
             cordis: 4.2.1
+            cordis_plugin_loader: 1.2.1
             schemastery: 3.20.1
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -37,6 +41,7 @@ jobs:
         env:
           DSH_VERSION: ${{ matrix.dsh }}
           CORDIS_VERSION: ${{ matrix.cordis }}
+          CORDIS_PLUGIN_LOADER_VERSION: ${{ matrix.cordis_plugin_loader }}
           SCHEMASTERY_VERSION: ${{ matrix.schemastery }}
         shell: bash
         run: |
@@ -52,6 +57,7 @@ jobs:
             if (key.startsWith('@deepseek-ai/dsh-')) p.devDependencies[key] = process.env.DSH_VERSION
           }
           p.devDependencies['@deepseek-ai/cordis'] = process.env.CORDIS_VERSION
+          p.devDependencies['@deepseek-ai/cordis-plugin-loader'] = process.env.CORDIS_PLUGIN_LOADER_VERSION
           p.dependencies['@deepseek-ai/schemastery'] = process.env.SCHEMASTERY_VERSION
           fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n')
           JS
@@ -65,6 +71,7 @@ jobs:
             .filter(key => key.startsWith('@deepseek-ai/dsh-'))
             .map(key => [key, process.env.DSH_VERSION]))
           expected['@deepseek-ai/cordis'] = process.env.CORDIS_VERSION
+          expected['@deepseek-ai/cordis-plugin-loader'] = process.env.CORDIS_PLUGIN_LOADER_VERSION
           expected['@deepseek-ai/schemastery'] = process.env.SCHEMASTERY_VERSION
           for (const [key, version] of Object.entries(expected)) {
             const installed = JSON.parse(fs.readFileSync('node_modules/' + key + '/package.json', 'utf8')).version
