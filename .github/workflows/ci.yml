@@ -21,7 +21,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - name: Compile and test without external network
+        # Install dependencies above; reuse the normal check entry in a fresh
+        # network namespace. The actual build/tests run as the runner user.
+        run: sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" npm run check
       - name: Verify bundle contents without rebuilding
         shell: bash
         run: |
