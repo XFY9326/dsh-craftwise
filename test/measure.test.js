@@ -45,3 +45,28 @@ test('reject incomplete and multi-turn samples instead of undercounting', () => 
   assert.throws(() => summarize([...sample, event('turn/start')]), /completed turn/)
   assert.throws(() => summarize(sample.filter(e => e.type !== 'tool/result')), /tool trace/)
 })
+
+test('retain failed skill calls with invalid arguments without exposing payloads', () => {
+  for (const args of [
+    '{"name":"private',
+    '{"name":{"unexpected":"private"}}',
+    '{"unexpected":"private"}',
+    '{"name":null}', '{"name":42}', '{"name":""}', '{"name":" "}',
+    'null', '[]', '"private"', undefined,
+  ]) {
+    const trace = sample.map(e => {
+      if (e.type === 'tool/call' && e.data.callId === 'a') {
+        return event(e.type, {...e.data, arguments:args})
+      }
+      if (e.type === 'tool/result' && e.data.message.toolCallId === 'a') {
+        return event(e.type, {message:{...e.data.message, isError:true}})
+      }
+      return e
+    })
+    const report = summarize(trace)
+    assert.deepEqual(report.calls[0], {step:1, tool:'skill', skill:undefined, failed:true})
+    assert.equal(report.calls.length, 2)
+    assert.equal(report.total, 87)
+    assert.ok(!JSON.stringify(report).includes('private'))
+  }
+})
