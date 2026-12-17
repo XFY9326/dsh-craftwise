@@ -80,7 +80,7 @@ jobs:
         run: |
           archive=$(npm pack --ignore-scripts --silent)
           tar -tzf "$archive" | cut -d/ -f2- | sort > "$RUNNER_TEMP/packed"
-          { git ls-files LICENSE README.md package.json cordis.patch.yml icon.svg locale skills; echo dist/index.js; } | sort > "$RUNNER_TEMP/expected"
+          { git ls-files LICENSE README.md package.json cordis.patch.yml icon.svg locale skills; printf '%s\n' dist/index.js dist/client.js dist/modules.js dist/settings-model.js; } | sort > "$RUNNER_TEMP/expected"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/packed"
           # Reuse the host integration suite against the actual packed files,
           # not a title filter that could silently select no tests after renaming.

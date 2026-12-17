@@ -3,5 +3,6 @@
     "strict": true, "target": "ES2023", "module": "NodeNext",
     "types": ["node"], "rootDir": "src", "outDir": "dist", "noEmitOnError": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/client/**"]
 }

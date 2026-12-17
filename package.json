@@ -13,6 +13,7 @@
   },
   "exports": {
     ".": "./dist/index.js",
+    "./client": "./dist/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -26,12 +27,21 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
     }
   },
   "scripts": {
     "measure": "node scripts/measure.js",
     "compare": "node scripts/compare.js",
-    "build": "tsc",
+    "build": "tsc && tsc -p tsconfig.client.json && node scripts/build-client.js",
     "test": "node --test test/*.test.js",
     "check": "npm run build && npm test",
     "prepack": "npm run build"
@@ -41,6 +51,7 @@
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.0",
     "@deepseek-ai/dsh-attachment": "0.3.0-rc.2",
     "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.2",
     "@deepseek-ai/dsh-scope": "0.3.0-rc.2",
@@ -49,6 +60,8 @@
     "@deepseek-ai/dsh-skill": "0.3.0-rc.2",
     "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.2",
     "@types/node": "^26.0.0",
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
     "typescript": "7.0.2"
   }
 }

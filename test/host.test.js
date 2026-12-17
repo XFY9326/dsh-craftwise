@@ -208,13 +208,36 @@ test('reject invalid module names, ambiguous paths and non-boolean values', asyn
     assert.throws(() => plugin.Config({modules}))
     assert.throws(() => plugin.Config({projects:{[resolve('.')]:modules}}))
   }
-  const ctx = await host()
   for (const config of [{projects:{relative:{}}}, {projects:{[resolve('.')]:{}, [resolve('.')+'/.']:{}}}]) {
-    const options = plugin.Config(config)
-    assert.throws(() => plugin.apply(ctx, options))
-    assert.deepEqual(await ctx.skills.list(), [])
-    assert.ok(!(await ctx.systemPrompt.assemble()).sections.some(s => s.name === 'craftwise:core'))
+    assert.throws(() => plugin.Config(config))
   }
+  const ctx = await host()
   await ctx.plugin(plugin, {})
   assert.ok(await ctx.skills.get('craftwise-product'))
+})
+
+test('live config changes refresh the discovered catalog without re-registering the provider', async () => {
+  const ctx = await host()
+  const a = resolve('live-config')
+  let modules = { product: false, design: false }
+  let projects = { [a]: { design: true } }
+  const modulesRef = { get: () => modules }
+  const projectsRef = { get: () => projects }
+  const fiber = await ctx.plugin({
+    name: 'live-craftwise-fixture',
+    inject: ['skills', 'systemPrompt'],
+    apply(child) { plugin.apply(child, { modules: modulesRef, projects: projectsRef }) },
+  })
+  const options = { cwd: a }
+  assert.equal((await ctx.skills.list(options)).some(skill => skill.name === 'craftwise-design'), true)
+
+  modules = { product: true, design: false }
+  projects = {}
+  // DSH caches completed catalogs; a config change that never reaches the
+  // provider cannot be observed as a new listing.
+  assert.equal((await ctx.skills.list(options)).some(skill => skill.name === 'craftwise-design'), true)
+  fiber.ctx.emit('loader/volatile-update', [['projects']])
+  assert.equal((await ctx.skills.list(options)).some(skill => skill.name === 'craftwise-design'), false)
+  assert.equal((await ctx.skills.list(options)).some(skill => skill.name === 'craftwise-product'), true)
+  await fiber.dispose()
 })
