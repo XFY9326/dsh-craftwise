@@ -147,6 +147,8 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 
 源码仓库提供独立离线评估工具 `npm run -s measure -- <评估会话文件> ...`，仅处理明确指定、独立、单实际模型路由、单轮且已完成的 DSH v4 会话，不支持重试或中断响应的精确计量。统计步骤、工具结果及已知用量，不监听日常会话或导出消息正文；结果含标签、模型、工具和合法格式的技能名称，分享前核对敏感性。它不是长期多 Agent 任务或所有模型尝试的完整成本统计器。
 
+比较两个版本、模块或插件开关时，见[配对评测操作](test/evaluation.md#复用配对评测)与[可替换题库](test/evaluation/cases.json)。`npm run -s compare -- init test/evaluation/cases.json` 生成计划，`npm run -s compare -- run <计划文件>` 汇总人工或独立验收分数、失败与实际成本。评测工具不随插件发布。
+
 ## 许可证与第三方知识出处
 
 Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。吸收、改编的第三方材料仍遵循各自适用的许可；来源、调整与许可范围在对应知识处注明。下表用于归属核对，不是使用插件的必读资源。
@@ -154,10 +156,10 @@ Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。吸收、改编
 | 已吸收的知识 | 许可 |
 | --- | --- |
 | [Product：领域术语、决策树](skills/craftwise-product/discovery.md) | [MIT](skills/craftwise-product/references/LICENSE.community) |
-| [Architecture：深模块与隔离](skills/craftwise-architecture/SKILL.md) | [MIT](skills/craftwise-architecture/references/LICENSE.community) |
+| [Architecture：深模块与隔离](skills/craftwise-architecture/references/boundaries.md) | [MIT](skills/craftwise-architecture/references/LICENSE.community) |
 | [Development：诊断方法](skills/craftwise-development/references/diagnostics.md) | [MIT](skills/craftwise-development/references/LICENSE.community) |
 | [Design：信息架构、交互](skills/craftwise-design/references/interaction.md)及[视觉、内容](skills/craftwise-design/references/visual-content.md) | [MIT](skills/craftwise-design/references/LICENSE.community) |
-| [Quality：测试与审查](skills/craftwise-quality/references/field.md) | [MIT](skills/craftwise-quality/references/LICENSE.community)、Google 改编部分 [CC BY 3.0](skills/craftwise-quality/references/LICENSE.google-review) |
+| Quality：[测试](skills/craftwise-quality/references/tests.md)、[审查](skills/craftwise-quality/references/review.md)、[门禁](skills/craftwise-quality/references/gates.md) | [MIT](skills/craftwise-quality/references/LICENSE.community)、Google 改编部分 [CC BY 3.0](skills/craftwise-quality/references/LICENSE.google-review) |
 | [Knowledge：文档分类与质量方法](skills/craftwise-knowledge/SKILL.md) | Diátaxis 改编部分 [CC BY-SA 4.0](skills/craftwise-knowledge/references/LICENSE.diataxis) |
 | [Security：授权与供应链安全](skills/craftwise-security/references/security-practices.md) | [CC BY-SA 4.0](skills/craftwise-security/references/LICENSE.owasp) |
 

@@ -129,12 +129,16 @@ export function summarize([header, ...events]) {
   }
 }
 
+export function readSession(path) {
+  const text = zstdDecompressSync(readFileSync(path), {maxOutputLength: 32 * 1024 * 1024, rejectGarbageAfterEnd: true})
+  return text.toString().trim().split('\n').map(JSON.parse)
+}
+
 if (import.meta.main) {
   if (!process.argv[2]) throw new Error('Usage: npm run measure -- <session.v4.jsonl.zstd> ...')
   for (const [index, path] of process.argv.slice(2).entries()) {
     try {
-      const text = zstdDecompressSync(readFileSync(path), {maxOutputLength: 32 * 1024 * 1024, rejectGarbageAfterEnd: true})
-      console.log(JSON.stringify(summarize(text.toString().trim().split('\n').map(JSON.parse))))
+      console.log(JSON.stringify(summarize(readSession(path))))
     } catch (error) {
       // Malformed JSON errors can quote private message text.
       console.error(`Sample ${index + 1}: ${error instanceof SyntaxError ? 'Invalid JSON' : error.code ?? error.message}`)
