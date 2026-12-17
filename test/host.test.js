@@ -30,9 +30,10 @@ test('project overrides inherit by directory, not scope history; reload invalida
   for (const scope of [root, child, other]) {
     const sections = await core(scope)
     assert.equal(sections.length, 1)
-    assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 450)
-    assert.match(sections[0].text, /任务开始及变化时主动加载相关技能正文/)
+    assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 480)
+    assert.match(sections[0].text, /任务开始及变化时主动加载可用相关技能正文/)
     assert.match(sections[0].text, /主动发现用户工具，优先适用高级能力/)
+    assert.match(sections[0].text, /反思重要得失，复用已证经验，按授权沉淀与演进技能/)
     const cases = [
       [a,true,false], [b,false,true], [resolve('ab'),false,true],
       [resolve(a,'ordinary'),true,false], [nested,true,true],
@@ -95,6 +96,28 @@ test('execution is independently enabled and obeys directory overrides', async (
     assert.equal(list.some(s => s.name === 'craftwise-execution'),expected)
     assert.equal(Boolean(await ctx.skills.get('craftwise-execution',options)),expected)
     assert.ok(await ctx.skills.get('craftwise-collaboration',options))
+  }
+})
+
+test('learning and execution have independent switches and inherited project overrides', async () => {
+  const ctx = await host()
+  const a = resolve('learning-enabled'), b = resolve(a,'nested')
+  await ctx.plugin(plugin, {
+    modules:{learning:false,execution:true},
+    projects:{[a]:{learning:true,execution:false},[b]:{learning:false}},
+  })
+  for (const [options, learning, execution] of [
+    [{cwd:a},true,false], [{cwd:resolve(a,'other')},true,false],
+    [{cwd:b},false,false], [{cwd:resolve(b,'deep')},false,false],
+    [{cwd:a,host:'remote'},false,true], [{},false,true],
+  ]) {
+    const list = await ctx.skills.list(options)
+    for (const [key,expected] of [['learning',learning],['execution',execution]]) {
+      const name = `craftwise-${key}`
+      assert.equal(list.some(s => s.name === name),expected)
+      assert.equal(Boolean(await ctx.skills.get(name,options)),expected)
+    }
+    assert.ok(await ctx.skills.get('craftwise-knowledge',options))
   }
 })
 
