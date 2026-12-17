@@ -31,7 +31,7 @@ test('project overrides inherit by directory, not scope history; reload invalida
     const sections = await core(scope)
     assert.equal(sections.length, 1)
     assert.ok(sections[0].text.includes('Craftwise') && sections[0].text.length < 480)
-    assert.match(sections[0].text, /主动按需加载可用技能正文；任务变化重判，复用有效知识/)
+    assert.match(sections[0].text, /主动按需加载可用技能正文；变化或纠正重判，复用有效知识/)
     assert.match(sections[0].text, /主动发现用户工具，优先适用高级能力/)
     assert.match(sections[0].text, /反思重要得失，复用已证经验，按授权沉淀与演进技能/)
     const cases = [
