@@ -21,7 +21,15 @@ export function summarize([header, ...events]) {
   const calls = data('tool/call').map(call => {
     const result = results.get(call.callId)
     if (!result) throw new Error('Incomplete tool trace')
-    const skill = call.name === 'skill' ? JSON.parse(call.arguments).name : undefined
+    let skill
+    if (call.name === 'skill' && typeof call.arguments === 'string') {
+      try {
+        const name = JSON.parse(call.arguments)?.name
+        if (typeof name === 'string' && name.trim()) skill = name
+      } catch {
+        // Failed calls may carry invalid JSON. Retain the call, never its raw arguments.
+      }
+    }
     return {step: call.step, tool: call.name, skill, failed: result.isError}
   })
   // Preserve unknown counters. Reasoning is not an additional charge on top of output.
