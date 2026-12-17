@@ -53,19 +53,18 @@ Product、Design、Frontend 是独立专业能力，不是必须依序执行的�
 
 已知取舍：注册时读取技能文件提取摘要，不缓存正文，调用时重新读文件。安装目录视作同版本的整体，更新后须重新加载；若知识规模明显增加或出现启动瓶颈，再考虑构建期生成索引。目录匹配以宿主提供的路径为准，不推断仓库根。技能触发与执行质量仍取决于模型，不保证自动命中或得到正确决策。
 
-## 许可证
+## 许可证与第三方知识出处
 
-Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。第三方参考保留其各自许可证、作者和固定上游修订，独立适用，不因随包分发改为 MIT：
+Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。吸收、改编的第三方材料仍遵循各自适用的许可；来源、调整与许可范围在对应知识处注明。下表用于归属核对，不是使用插件的必读资源。
 
-| 本地资源 | 许可 |
+| 已吸收的知识 | 许可 |
 | --- | --- |
-| [Product：领域建模与 Grill](skills/craftwise-product/references/community/index.md) | MIT |
-| [Architecture：深模块设计](skills/craftwise-architecture/references/community/index.md) | MIT |
-| [Development：复杂缺陷诊断](skills/craftwise-development/references/community/index.md) | MIT |
-| [Design：信息架构、交互](skills/craftwise-design/references/interaction.md)及[视觉、内容](skills/craftwise-design/references/visual-content.md) | MIT |
-| [Quality：测试设计](skills/craftwise-quality/references/community/index.md) | MIT |
-| [Quality：Google 代码审查](skills/craftwise-quality/references/community/google-review/index.md) | CC BY 3.0 |
-| [Knowledge：Diátaxis](skills/craftwise-knowledge/references/community/diataxis/index.md) | CC BY-SA 4.0 |
-| [Security：OWASP](skills/craftwise-security/references/community/owasp/index.md) | CC BY-SA 4.0 |
+| [Product：领域术语、决策树](skills/craftwise-product/discovery.md) | [MIT](skills/craftwise-product/references/LICENSE.community) |
+| [Architecture：深模块与隔离](skills/craftwise-architecture/SKILL.md) | [MIT](skills/craftwise-architecture/references/LICENSE.community) |
+| [Development：诊断方法](skills/craftwise-development/references/diagnostics.md) | [MIT](skills/craftwise-development/references/LICENSE.community) |
+| [Design：信息架构、交互](skills/craftwise-design/references/interaction.md)及[视觉、内容](skills/craftwise-design/references/visual-content.md) | [MIT](skills/craftwise-design/references/LICENSE.community) |
+| [Quality：测试与审查](skills/craftwise-quality/references/field.md) | [MIT](skills/craftwise-quality/references/LICENSE.community)、Google 改编部分 [CC BY 3.0](skills/craftwise-quality/references/LICENSE.google-review) |
+| [Knowledge：文档分类与质量方法](skills/craftwise-knowledge/SKILL.md) | Diátaxis 改编部分 [CC BY-SA 4.0](skills/craftwise-knowledge/references/LICENSE.diataxis) |
+| [Security：授权与供应链安全](skills/craftwise-security/references/security-practices.md) | [CC BY-SA 4.0](skills/craftwise-security/references/LICENSE.owasp) |
 
-各索引是来源、许可、调整和适用范围的权威入口。本表仅导航，不重复维护上游修订。第三方参考不是注册技能，不自动执行、不运行时同步。稳定且有独立价值、许可明确的知识优先内置；重复知识或不能再分发的材料以独立方法归纳或出处处理；动态官方技能、API、标准版本、工具配置和漏洞信息按需查证。维护时比较上游实际差异，核对许可及冲突，更新本地索引并验证打包与引用。无必要不添加资源，避免把插件变成资料镜像。不随包分发外部工具或品牌资产。
+优先消化稳定且有价值的知识，整合到对应的 Craftwise 专业方法中。只有不能合理提炼且确有独立阅读价值的参考才保留必要原文或选段，并审查冲突、依赖与许可；不把完整第三方 SKILL、索引或检查清单当作执行入口。来源链接仅供追溯，易变的官方 API、版本、工具和安全公告等链接仅供可选核对。插件不要求外网访问、额外插件或用户逐层阅读外部材料，不运行时同步或自动执行外部指令。不随包分发外部工具或品牌资产。

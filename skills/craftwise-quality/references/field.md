@@ -1,5 +1,21 @@
 # 审查与测试手册
 
+## 测试设计与替身边界
+
+测试从独立业务预期、契约或可验证性质得到结果，而不是用与实现相同的算法计算预期。优先验证调用者可观察的行为、错误语义与真正重要的副作用；内部不变量、持久化结果、调用顺序或次数若本身属于重要契约，同样值得测试。不按断言数量、测试层级名称或公开接口形式判断价值。
+
+选择替身时问：它替代了什么风险，能证明什么，遗漏什么？外部 API、时钟、随机数、难控制的 I/O 等适合可控替身；真实存储、协议或事务行为若是问题关键，须使用合适的真实或足够忠实环境。内部依赖不是绝对不能替换，但不应复制整套实现关系使测试只能证明调用了 Mock。必要时注入依赖或建立表达真实操作的接口；不为每个函数或外部调用强制增加抽象。区分替身契约与真实集成证据。优先独立预期、能失败的反例及受控错误验证，避免同构断言和只验证成功状态。
+
+方法吸收自 [Matt Pocock：Tests](https://github.com/mattpocock/skills/blob/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills/engineering/tdd/tests.md) 与 [Mocking](https://github.com/mattpocock/skills/blob/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills/engineering/tdd/mocking.md)，MIT，见 [第三方许可](LICENSE.community)。已消除固定断言数量、禁止内部测试和绝对替身边界；无需读取原文。
+
+## 持续改善型代码审查
+
+审查的目的在于整体工程健康持续改善。先判断功能是否值得且满足已确认契约，再检查设计、正确性、并发、复杂度、测试、命名、注释、风格、文档及相关上下文。技术事实、可重复证据和工程原则优先于个人偏好；已有合理惯例可保持，除非它损害正确性或维护性。对同样满足需求、风险和维护约束的多种方案允许合理选择。
+
+区分必须修复的实际风险、应改进的问题和可选建议，说明原因和验证方法；不要因无关润色阻止一个有证据支持的健康增量，也不能以赶进度为由放行明确恶化、越权或破坏契约的变化。无法达成一致时先统一事实、约束和反例，再由有权决定者处理真正的取舍；不要让无实质影响的风格争议演变成无限审查。对小改动裁剪范围，对高风险或影响不明的差异扩大验证并明确覆盖边界。
+
+本节改编自 Google [The Standard of Code Review](https://github.com/google/eng-practices/blob/3bb3ec25b3b0199f4940b1aa75f0ac5c5753301c/review/reviewer/standard.md) 与 [What to look for in a code review](https://github.com/google/eng-practices/blob/3bb3ec25b3b0199f4940b1aa75f0ac5c5753301c/review/reviewer/looking-for.md)，归属 Google，CC BY 3.0，见 [许可](LICENSE.google-review)。本节为适配 Craftwise 的方法归纳，删除组织专属审批、工作流、风格与强制步骤；其他自有内容仍采用 MIT。
+
 ## 可选复用：Alibaba Open Code Review
 
 上游 [OCR](https://github.com/alibaba/open-code-review)（Apache-2.0）把文件筛选、规则选择和推理分开。[委托技能固定快照](https://github.com/alibaba/open-code-review/blob/0f5a28495aeb9d27388db74c240c56c5c5f5868f/plugins/open-code-review/skills/open-code-review-delegate/SKILL.md)与[中文集成说明](https://github.com/alibaba/open-code-review/blob/9e9fc4b5e6fe8839f81f072dd753164e6b3cb418/pages/src/content/docs/zh/integrations/delegate.md)适合已有宿主模型、希望复用目录规则的项目。委托不等于原生模型流水线，也不代表宿主推理完全离线。先确认代码允许进入当前模型，检查已装版本和本地帮助；不自动安装、换模型或索取密钥。
