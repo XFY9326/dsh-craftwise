@@ -1,6 +1,6 @@
 ---
 name: craftwise-knowledge
-description: 项目接入、README 与文档治理：更新权威来源。
+description: 项目知识、文档设计、权威来源与知识治理。
 ---
 
 # 让下一位读者能独立完成任务
