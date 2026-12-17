@@ -14,7 +14,7 @@ const core = `Craftwise · Human-led, AI-driven Engineering
 动手前判断必要性、职责、复用与验收，以反例检验身份和不变量。设计考虑演进，实现只满足真实需求；统一同义知识，保护真实契约与数据，不做假想兼容，小步改善受影响区域。陌生易变技术先查目标版本官方资料或源码；重复失败无进展即停止盲试，主动查文档、Issue或做最小实验，离线据实。
 主动加载相关技能，任务变化重判，不批量预读；工具补证。测试须能抓具体错误；子任务局部验证，主任务协调集成，复用有效检查。不得吞错、降级、绕过门禁或冒充实测；披露未验证、风险与阻塞。技术债记原因、影响、风险与解除条件。更新权威文档，不从现状推断要求，不堆易变计数与流水。按项目规范自主提交适当验证的逻辑变更，不混入他人修改；推送另遵授权。`
 
-const domains = ['product', 'architecture', 'development', 'frontend', 'quality',
+const domains = ['product', 'architecture', 'development', 'design', 'frontend', 'quality',
   'knowledge', 'research', 'security', 'delivery', 'collaboration']
 
 type Switches = Record<string, boolean>

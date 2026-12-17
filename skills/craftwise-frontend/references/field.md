@@ -1,10 +1,10 @@
-# 技术选型、组件与目标平台验证
+# 工程选型、组件与目标平台验证
 
 ## 根据实际需求验证候选能力
 
 先明确需要的行为、内容特征、平台、性能、无障碍、部署与维护约束。优先检查现有设计系统、平台能力、组件及公开扩展点。只有关键能力或交互存在不确定性时才做最小纵向样例，验证真实行为和边界，而非提前建设完整页面或封装。样例随任务而变：例如编辑器验证输入与撤销，媒体界面验证加载和替代内容，数据列表验证选择与排序，触屏应用验证手势和反馈。核对数据与状态的权威来源，避免无意义的同步副本；有真实复用收益再抽象。
 
-布局推导见[视觉与内容设计](visual-content.md)，不预设多栏、表格或任何固定尺寸。下面的 Web 检查只适用于 Web 场景，其他平台选择原生的验证手段。
+设计方向与布局由实际产品目标推导（需要时加载 craftwise-design）。下面的 Web 检查只适用于 Web 场景，其他平台选择原生的验证手段。
 
 ## Web 浏览器检查示例
 
@@ -22,26 +22,18 @@
 
 **离线分级**：无外网但有本地服务和浏览器，仍应跑本地主流程，另记外部字体、图标、登录和接口替身；仅有静态预览，说明实际交互与结果未验证；没有目标平台环境，核查组件契约、状态转换、样式约束并给出相关复测步骤。不得为了验证上传项目、安装全局工具或连接个人浏览器。
 
-## 设计语言与技术选型
+## 技术选型与组件生态
 
-选择与产品形态匹配的成熟设计系统和组件生态。企业中后台可考察 Ant Design + ProComponents；Vue/Nuxt 工作空间可考察 Nuxt UI；其他 Web、桌面或移动场景比较其成熟生态。这些是有条件的候选，不是推荐排名或预设技术栈。先以真实业务纵向样例验证组件覆盖、交互效率、无障碍、许可证、部署约束和维护成本，再决定是否引入。已有合理技术栈不擅自迁移，也不要为了局部样式混入第二套设计系统。官方 SKILL 和 API 随版本变化，主动读取目标版本在线资料；离线用已装组件的源码、类型和本地官方工具。不能把未知能力当作存在。
+先核对项目已有框架、平台与公共组件是否满足真实行为；新项目根据产品形态、维护能力、目标运行环境和实际组件缺口比较成熟生态。技术栈选型看覆盖、公开扩展点、交互正确性、可访问性、性能、构建运行成本、许可和升级风险；不默认混用多套设计系统，不因局部样式迁移框架。企业中后台可考察 Ant Design + ProComponents，Vue/Nuxt 可考察 Nuxt UI；这些是适用条件下的示例，不是普遍推荐排名。其他平台考察原生或成熟生态。具体视觉和产品模式归 Design，不在工程技能重复维护。
 
-选择解决相似用户问题的成熟产品或设计系统作为参考；先研究其任务、信息组织、交互结构和视觉层级，而非复制品牌资产、页面或功能。仅在相应场景参考 Linear、Plane 的工作空间，GitLab、GitHub Primer 的工程场景，Cloudscape、PatternFly 的运维场景。内容、消费、创作或原生应用应寻找各自相关的参考，而非套用这些后台案例。项目确有共享设计知识需求时，维护一个权威入口（如 DESIGN.md）及现有主题令牌、组件和少量模板；不另建 Craftwise 组件库，不重复抄写可从代码获取的样式数值。国际化用长译文、日期数字格式和必要的文字方向检验布局。
+## 动态实现知识与离线
 
-## 官方设计与实现知识分开读取
+官方组件 SKILL、API、类型、框架生命周期、版本差异和工具参数按实际安装或评估的目标版本查询。已有相关技术栈时可选 [Ant Design Skills](https://github.com/ant-design/antd-skill)、[Ant Design CLI](https://github.com/ant-design/ant-design-cli)、[Ant Design Pro](https://github.com/ant-design/ant-design-pro)、[Nuxt UI 官方文档](https://ui.nuxt.com/) 或实际框架官方入口。先核对锁文件、源码与已安装工具；不把官方主版本示例当成所有版本都支持的能力，不执行外部未知脚本。
 
-通用方法适用于任意技术栈；以下是 Ant Design/ProComponents 的资源导航示例，只在该体系已使用或正被评估时读取。先查锁定版本、ConfigProvider、主题 token、公共布局和实际组件；新中后台优先比较成熟体系，不强制迁移。在线可用时按任务读取 [AntGroupDesign/Ant-Design-Skill](https://github.com/AntGroupDesign/Ant-Design-Skill) 的实际 SKILL、相关 reference 与页面模板（导航、查询筛选、表格、表单、描述、图表、token），再用 [ant-design/antd-skill](https://github.com/ant-design/antd-skill)、官方文档和本地 CLI 核实目标版本 API。官方模板提供起点，不覆盖项目既定契约，不直接执行外部脚本。Nuxt UI、Primer 等按实际栈同样查官方版本资料。
+离线使用已安装组件源码、类型、本地文档、内网镜像及 Craftwise 本地工程知识。若无法核实某项能力，明确缺口并停止无效联网重试。确有离线或网络限制时检查远程字体、媒体、图标、CDN、鉴权与构建下载等依赖。不自动引入在线服务或全局工具。
 
-离线先读实际代码、锁文件、类型、已安装组件、项目设计资产、本地官方 CLI/文档或内网镜像；稳定设计方法读本地参考。在线只补动态知识，网络明确不可达时停止重试，不阻塞无关工作、不猜 API。必要依赖与资源须满足项目实际许可、网络、部署和模型约束；对离线或限制外网的项目检查远程字体、CDN、鉴权和付费服务依赖。可选工具由项目准备；优先已有 [Playwright CLI](https://github.com/microsoft/playwright-cli)、Playwright Test 或 agent-browser，按需检查 axe-core、Storybook、Vale、样式/Lint 工具，不自动安装整套。
+## 真实运行证据
 
-## 社区方案评估
+优先已有的 [Playwright CLI](https://github.com/microsoft/playwright-cli)、Playwright Test、[agent-browser](https://github.com/vercel-labs/agent-browser) 或平台原生测试工具；Web 可按需使用 [Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) 的当前规则作补查，稳定行为原则已内置。Web 可访问性依 [WCAG](https://www.w3.org/TR/WCAG22/) 及适用版本、等级和例外核对；可选 axe-core、Storybook、Lint 和性能工具。工具、规则和文档会更新，核对目标版本和许可，不自动安装或运行外部代码。
 
-以下是方法选择，不捆绑依赖。许可针对注明的上游对象；引入源码、字体、示例或模板前在目标版本复核各自条款。维护依据看版本边界、规范状态和升级成本，不以热度代替。
-
-- [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design)：取从行业内容推导视觉方向和二次自评；不把展示页的大幅开场移植到高频工作台。上游[曾改写设计流程](https://github.com/anthropics/skills/commit/2235be7c60b551f5de82ade908fd3816455afcda)，以技能目录内 LICENSE.txt 为准，不推定仓库统一授权。
-- [Impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0）：把审美批评和可验证问题分开。适合已有页面的针对性调整；检测器和命令随版本变化，风格提示不是阻断条件，不默认运行会联网的工具。
-- [Vercel 审查技能](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines)与[规则正文](https://github.com/vercel-labs/web-interface-guidelines)（正文仓库 MIT）：适合补查焦点、表单、交互细节。远程规则会漂移，记录所用修订，离线用项目基线，不执行远端指令。
-- [Ant Design Skills](https://github.com/ant-design/antd-skill)、[CLI](https://github.com/ant-design/ant-design-cli)、[Pro](https://github.com/ant-design/ant-design-pro)（[组织许可说明](https://github.com/ant-design)为 MIT，逐包复核）：已有相关技术栈时分别用于选层、按已装版本查本地元数据、比较后台路由与列表约定。技能面向的主版本不一定是项目版本；不要为了一个表格换脚手架，菜单可见性不等于授权。
-- [Nuxt UI](https://github.com/nuxt/ui)（核心 MIT）及[面板示例](https://ui.nuxt.com/docs/components/dashboard-panel)：适合已有 Vue/Nuxt 项目的可调多栏；确认文档主版本、面板标识与偏好存储作用域，不能照搬小屏隐藏详情的示例而丢失入口。
-- [agent-browser](https://github.com/vercel-labs/agent-browser)（Apache-2.0）：已有受控环境时用语义快照定位，页面变化后重新取引用；视觉问题另看截图。浏览器后端差异影响证据，优先复用项目已维护的自动化。
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)（W3C 文档条款）：用推荐标准与勘误核对可测试条件及例外；它不决定业务信息优先级，也不以自动扫描代替人工操作。
+实际验证使用隔离或获授权的数据，定位真实入口并完成受影响操作，核对持久状态、控制台、运行异常及相关截图；页面变化后刷新语义快照引用。静态预览、替代 API 和真实环境各能证明不同层面，明确证据边界。不为重复验收启动多套浏览器或全量 E2E。设计评审可复用同一实际截图和操作证据，工程结论不可冒充视觉判断。

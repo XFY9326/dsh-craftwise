@@ -28,13 +28,16 @@ AI-native Software Engineering Toolkit · 面向 AI 时代的软件工程基础�
 | product | 真实需求、Grill、生命周期与验收反例 |
 | architecture | 模块所有权、数据、事务与异步失败 |
 | development | 实现、根因、局部重构与兼容清理 |
-| frontend | 产品与界面设计、组件选型、目标平台验证 |
+| design | 产品体验、信息架构、UI/UX、视觉、交互、内容与设计评审 |
+| frontend | 组件、状态、数据交互、样式、性能与目标平台验证 |
 | quality | 测试价值、差异审查、共享门禁 |
 | knowledge | 项目接入、权威知识和过时内容治理 |
 | research | 适用版本、证据可信度、选型实验 |
 | security | 信任边界、资源授权与执行安全 |
 | delivery | 依赖、构建、诊断、迁移与恢复 |
 | collaboration | 分工、上下文、工作区与提交 |
+
+Product、Design、Frontend 是独立专业能力，不是必须依序执行的开发流程。Product 决定价值和业务规则，Design 推导用户体验（无需已选技术栈），Frontend 负责工程实现。按实际任务调用技能，不默认加载全部。原先放在 Frontend 的设计知识现在归 Design；两者分别配置。如果此前关闭 frontend 是为了关闭全部界面相关专业知识，请按需同时关闭 design；新模块与其他模块一样默认开启，不引入旧键联动或迁移层。
 
 显式项目布尔值覆盖全局；按本地绝对 cwd 的规范化路径逐级查找已配置的祖先目录，每个模块取最近的显式值，未设置项继续继承。不会匹配同前缀的兄弟目录，不解析符号链接，不推断 Git 仓库根或独立工作树身份。独立工作树需要单独配置。无目录或显式指定 host 的查询只取全局值。模块开关控制本插件目录与读取，不是访问控制；同名外部技能、已加载的历史消息和其他提供方不受控制。项目约束放项目 AGENTS.md，不从仓库执行配置。
 
@@ -59,7 +62,7 @@ Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。第三方参考
 | [Product：领域建模与 Grill](skills/craftwise-product/references/community/index.md) | MIT |
 | [Architecture：深模块设计](skills/craftwise-architecture/references/community/index.md) | MIT |
 | [Development：复杂缺陷诊断](skills/craftwise-development/references/community/index.md) | MIT |
-| [Frontend：专业设计检查表](skills/craftwise-frontend/references/community/index.md) | MIT |
+| [Design：专业设计检查表](skills/craftwise-design/references/community/index.md) | MIT |
 | [Quality：测试设计](skills/craftwise-quality/references/community/index.md) | MIT |
 | [Quality：Google 代码审查](skills/craftwise-quality/references/community/google-review/index.md) | CC BY 3.0 |
 | [Knowledge：Diátaxis](skills/craftwise-knowledge/references/community/diataxis/index.md) | CC BY-SA 4.0 |
