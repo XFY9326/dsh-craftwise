@@ -4,7 +4,7 @@ import type { ModuleId } from '../modules'
 
 export const en = {
   title: 'Craftwise skills',
-  description: 'Choose which professional skills can be discovered and loaded on demand. Changes apply to later skill discovery and do not retract text already in a conversation.',
+  description: 'Choose which professional skills can be discovered and loaded on demand. Changes take effect without restarting the plugin: they apply to later skill discovery and do not retract text already in a conversation.',
   globalTitle: 'Global',
   globalHint: 'Used where no project override applies. Each change writes an explicit value.',
   projectsTitle: 'Projects',
@@ -31,7 +31,6 @@ export const en = {
   unavailable: 'Craftwise settings are not available in this deployment.',
   readOnly: 'This deployment stores settings read-only.',
   coreNote: 'The Craftwise core prompt is controlled by enabling or disabling this plugin, not by these skill switches.',
-  effectNote: 'Changes affect later skill discovery without restarting the plugin. Text already in the conversation is not withdrawn.',
   projectEmptyHint: 'A new project is not saved until at least one module is set to On or Off.',
   m_product_name: 'Product',
   m_product_hint: 'Requirements, business rules, and tradeoffs',
@@ -73,7 +72,7 @@ void _allModuleLabelsPresent
 
 export const zh: Record<CraftwiseLocaleKey, string> = {
   title: 'Craftwise 技能',
-  description: '选择哪些专业技能可被发现并按需加载。修改在之后的技能发现中生效，不会撤回已经进入会话的内容。',
+  description: '选择哪些专业技能可被发现并按需加载。修改无需重启插件，在之后的技能发现中生效，不会撤回已经进入会话的内容。',
   globalTitle: '全局',
   globalHint: '用于没有匹配项目覆盖的工作目录。每次更改都会写入明确的值。',
   projectsTitle: '项目',
@@ -100,7 +99,6 @@ export const zh: Record<CraftwiseLocaleKey, string> = {
   unavailable: '此部署无法使用 Craftwise 设置。',
   readOnly: '本部署的配置为只读。',
   coreNote: 'Craftwise 常驻原则由整个插件的启停控制，不由这里的技能开关控制。',
-  effectNote: '修改无需重启插件即可影响后续技能发现；已经进入会话的内容不会撤回。',
   projectEmptyHint: '新项目至少把一个模块设为“开启”或“关闭”后才会保存。',
   m_product_name: '产品',
   m_product_hint: '需求、业务规则与取舍',

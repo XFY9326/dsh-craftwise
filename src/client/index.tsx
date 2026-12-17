@@ -600,7 +600,6 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
           </div>
         </div>
 
-        <p className="craftwise-note">{t('effectNote')}</p>
         <p className="craftwise-note">{t('coreNote')}</p>
       </div>
     </>
