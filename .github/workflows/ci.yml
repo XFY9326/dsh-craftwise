@@ -15,7 +15,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dsh: [0.3.0-rc.1, 0.3.0-rc.2, 0.3.0-rc.3]
+        include:
+          - dsh: 0.3.0-rc.1
+            cordis: 4.2.0
+          - dsh: 0.3.0-rc.2
+            cordis: 4.2.0
+          - dsh: 0.3.0-rc.3
+            cordis: 4.2.1
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -27,6 +33,7 @@ jobs:
       - name: Install host service dependencies
         env:
           DSH_VERSION: ${{ matrix.dsh }}
+          CORDIS_VERSION: ${{ matrix.cordis }}
         shell: bash
         run: |
           if [ "$DSH_VERSION" = 0.3.0-rc.2 ]; then
@@ -34,11 +41,11 @@ jobs:
           else
             # Stage all directly declared DSH packages at the same release.
             # Keep the canonical rc.2 lockfile unchanged.
-            node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of Object.keys(p.devDependencies)) if (k.startsWith("@deepseek-ai/dsh-")) p.devDependencies[k] = process.env.DSH_VERSION; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n")'
+            node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of Object.keys(p.devDependencies)) if (k.startsWith("@deepseek-ai/dsh-")) p.devDependencies[k] = process.env.DSH_VERSION; p.devDependencies["@deepseek-ai/cordis"] = process.env.CORDIS_VERSION; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n")'
             npm install --package-lock=false
             git restore -- package.json
           fi
-          node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of Object.keys(p.devDependencies)) if (k.startsWith("@deepseek-ai/dsh-")) { const installed = JSON.parse(fs.readFileSync("node_modules/" + k + "/package.json", "utf8")).version; if (installed !== process.env.DSH_VERSION) throw Error(k + ": " + installed); }'
+          node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of Object.keys(p.devDependencies)) if (k.startsWith("@deepseek-ai/dsh-") || k === "@deepseek-ai/cordis") { const installed = JSON.parse(fs.readFileSync("node_modules/" + k + "/package.json", "utf8")).version; const expected = k === "@deepseek-ai/cordis" ? process.env.CORDIS_VERSION : process.env.DSH_VERSION; if (installed !== expected) throw Error(k + ": " + installed); }'
       - name: Compile and test without external network
         # Install dependencies above; reuse the normal check entry in a fresh
         # network namespace. The actual build/tests run as the runner user.

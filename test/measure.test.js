@@ -59,7 +59,7 @@ test('retain failed skill calls with invalid arguments without exposing payloads
         return event(e.type, {...e.data, arguments:args})
       }
       if (e.type === 'tool/result' && e.data.message.toolCallId === 'a') {
-        return event(e.type, {message:{...e.data.message, isError:true}})
+        return event(e.type, {...e.data, message:{...e.data.message, isError:true}})
       }
       return e
     })
