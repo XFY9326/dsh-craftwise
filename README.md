@@ -65,10 +65,13 @@ Core 随插件启用而常驻，统一工程理念与行为边界。以下专业
 | [collaboration](skills/craftwise-collaboration/SKILL.md) | Agent 协作、模型调度、工作区与逻辑提交 |
 | [execution](skills/craftwise-execution/SKILL.md) | 工具选择、可靠编辑、批量执行、日志证据、上下文及工作记忆 |
 | [learning](skills/craftwise-learning/SKILL.md) | 自我反思、历史经验召回、踩坑记录、技能自动提炼与持续演进 |
+| [writing](skills/craftwise-writing/SKILL.md) | 文本审查与改写、术语一致、去套话与可读性 |
 
 技能名为 `craftwise-` 加模块配置键，例如 `craftwise-design`。
 
 **Product、Design 与 Frontend 相互协作，不分先后顺序。** Product 关注要解决的问题、价值及业务语义；Design 从用户目标推导可理解、好用、有品质的产品体验，无需预先确定技术栈；Frontend 负责可靠实现界面软件，涵盖 Web、桌面、移动及其他交互平台。纯设计、纯工程或完整开发任务可按实际需要选择其中一项或多项。
+
+**Writing 处理文字本身的用词、句式与语气。** 界面文案的内容取舍由 Design 负责，文档结构与权威来源由 Knowledge 负责；纯文字审查或改写可只启用 Writing。
 
 ## 配置
 

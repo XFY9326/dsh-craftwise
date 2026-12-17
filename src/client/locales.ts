@@ -59,6 +59,8 @@ export const en = {
   m_execution_hint: 'Tool use, evidence, and working information',
   m_learning_name: 'Learning',
   m_learning_hint: 'Reflection, lessons, and skill refinement',
+  m_writing_name: 'Writing',
+  m_writing_hint: 'Wording, terminology, and AI-slop cleanup',
 }
 
 export type CraftwiseLocaleKey = keyof typeof en
@@ -126,4 +128,6 @@ export const zh: Record<CraftwiseLocaleKey, string> = {
   m_execution_hint: '工具使用、证据与工作信息',
   m_learning_name: '学习',
   m_learning_hint: '反思、经验与技能提炼',
+  m_writing_name: '写作',
+  m_writing_hint: '措辞、术语与 AI 套话清理',
 }
