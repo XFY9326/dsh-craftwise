@@ -1,6 +1,6 @@
 ---
 name: craftwise-frontend
-description: 前端工程：组件、状态、样式、数据交互、性能与运行验证。
+description: 界面实现、组件选型、状态竞争、样式、性能或浏览器验证时使用：前端工程。
 ---
 
 # 可靠实现产品体验

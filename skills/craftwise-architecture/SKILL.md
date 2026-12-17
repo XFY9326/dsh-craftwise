@@ -1,6 +1,6 @@
 ---
 name: craftwise-architecture
-description: 系统设计、模块边界、接口契约、数据与质量属性。
+description: 跨模块契约、数据一致性、架构取舍或重构边界不清时使用：系统设计与质量属性。
 ---
 
 # 用关键场景检验架构决策

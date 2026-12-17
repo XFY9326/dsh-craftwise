@@ -1,6 +1,6 @@
 ---
 name: craftwise-quality
-description: 测试设计、代码审查与增量门禁：验证失败路径。
+description: 设计测试、审查变更、验证失败路径或决定质量门禁时使用：证据与反例。
 ---
 
 # 证明行为而非证明跑过命令

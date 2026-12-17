@@ -1,6 +1,6 @@
 ---
 name: craftwise-development
-description: 代码设计、实现、调试、重构与复杂度治理。
+description: 实现功能、修复缺陷、局部重构或复杂度治理时使用：代码设计与可靠变更。
 ---
 
 # 让一次代码变更有可复现的证据

@@ -1,6 +1,6 @@
 ---
 name: craftwise-design
-description: 产品体验、UI/UX、交互、视觉、内容、图标与设计评审。
+description: 新界面、交互体验、布局、文案、视觉或设计评审时使用：产品体验设计。
 ---
 
 # 从用户目标创造产品体验

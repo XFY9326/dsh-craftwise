@@ -12,14 +12,51 @@ export function summarize([header, ...events]) {
   if (models.length !== 1 || data('turn/start').length !== 1 || turns.length !== 1 || turns[0].reason.kind !== 'completed') {
     throw new Error('Expected one model and one completed turn')
   }
+  const turn = data('turn/start')[0].turn
   const steps = data('step/start')
   const messages = data('assistant/message')
-  if (!steps.length || steps.length !== data('step/end').length || !messages.length) {
+  if (!Number.isSafeInteger(turn) || turn !== turns[0].turn || !steps.length || !messages.length) {
     throw new Error('Incomplete step trace')
   }
-  const results = new Map(data('tool/result').map(({message}) => [message.toolCallId, message]))
+  let activeTurn = false
+  let activeStep = null
+  const seenSteps = new Set()
+  const pending = new Set()
+  const settled = new Map()
+  const keyOf = (step, id) => JSON.stringify([step, id])
+  for (const {type, data: entry} of events) {
+    if (type === 'turn/start') activeTurn = true
+    else if (type === 'turn/end') {
+      if (!activeTurn || activeStep !== null) throw new Error('Incomplete step trace')
+      activeTurn = false
+    } else if (type === 'step/start') {
+      if (!activeTurn || entry.turn !== turn || activeStep !== null || !Number.isSafeInteger(entry.step) || seenSteps.has(entry.step)) {
+        throw new Error('Invalid step trace')
+      }
+      activeStep = entry.step
+      seenSteps.add(entry.step)
+    } else if (type === 'step/end') {
+      if (!activeTurn || activeStep === null || entry.turn !== turn || entry.step !== activeStep) throw new Error('Invalid step trace')
+      if (pending.size) throw new Error('Incomplete tool trace')
+      activeStep = null
+    } else if (['assistant/message', 'tool/call', 'tool/result'].includes(type)) {
+      if (!activeTurn || activeStep === null || entry.turn !== turn || entry.step !== activeStep) throw new Error('Event outside active step')
+      if (type === 'assistant/message') continue
+      const id = type === 'tool/call' ? entry.callId : entry.message?.toolCallId
+      if (typeof id !== 'string' || !id) throw new Error('Invalid tool trace')
+      const key = keyOf(entry.step, id)
+      if (type === 'tool/call') {
+        if (pending.has(key) || settled.has(key)) throw new Error('Duplicate tool call')
+        pending.add(key)
+      } else {
+        if (!pending.delete(key)) throw new Error('Orphan or duplicate tool result')
+        settled.set(key, entry.message)
+      }
+    }
+  }
+  if (activeTurn || activeStep !== null || pending.size) throw new Error('Incomplete step trace')
   const calls = data('tool/call').map(call => {
-    const result = results.get(call.callId)
+    const result = settled.get(keyOf(call.step, call.callId))
     if (!result) throw new Error('Incomplete tool trace')
     let skill
     if (call.name === 'skill' && typeof call.arguments === 'string') {
@@ -30,7 +67,7 @@ export function summarize([header, ...events]) {
         // Failed calls may carry invalid JSON. Retain the call, never its raw arguments.
       }
     }
-    return {step: call.step, tool: call.name, skill, failed: result.isError}
+    return {step: call.step, tool: call.name, skill, failed: typeof result.isError === 'boolean' ? result.isError : null}
   })
   // Preserve unknown counters. Reasoning is not an additional charge on top of output.
   const sum = key => messages.every(m => Number.isSafeInteger(m.usage?.[key]) && m.usage[key] >= 0)

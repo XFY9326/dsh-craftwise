@@ -1,6 +1,6 @@
 ---
 name: craftwise-knowledge
-description: 项目知识、文档设计、权威来源与知识治理。
+description: 编写、查找、维护项目文档或整理重复知识时使用：权威来源与知识治理。
 ---
 
 # 让下一位读者能独立完成任务

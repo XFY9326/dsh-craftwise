@@ -9,7 +9,7 @@
   "type": "module",
   "license": "MIT AND CC-BY-3.0 AND CC-BY-SA-4.0",
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
   },
   "exports": {
     ".": "./dist/index.js",

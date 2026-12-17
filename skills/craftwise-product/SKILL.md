@@ -1,6 +1,6 @@
 ---
 name: craftwise-product
-description: 需求洞察、方案探索、领域建模与业务验收。
+description: 需求不清、业务规则冲突、方案取舍或验收定义时使用：需求洞察与领域建模。
 ---
 
 # 从请求追到业务结果
