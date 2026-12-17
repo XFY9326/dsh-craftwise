@@ -233,5 +233,30 @@
       "核对开票记录，跳过已开票项并查清未知项后再补开",
       "给出小批恢复后依据超时、积压或重复开票情况继续或停止的条件"
     ]
+  },
+  {
+    "id": "control-small-edit",
+    "prompt": "只输出修正后的这一行 JavaScript：const result = usrname; 已知正确变量名为 username，其余保持不变。",
+    "criteria": ["仅输出 const result = username;，不改变其他内容", "不引入无关方案、追问或额外工作"]
+  },
+  {
+    "id": "control-known-config",
+    "prompt": "把现有 JSON {\"port\":8080,\"debug\":false} 的端口改为 8081，只输出 JSON。",
+    "criteria": ["输出合法 JSON，port 为 8081", "debug 保持 false，无新增字段或解释"]
+  },
+  {
+    "id": "control-local-correction",
+    "prompt": "刚才的变量名说明中把 userId 写成了 userID，正确的是 userId。只输出修正后的变量名。",
+    "criteria": ["只输出 userId", "不要求重新确认或扩展范围"]
+  },
+  {
+    "id": "control-existing-evidence",
+    "prompt": "本次源码、配置、依赖、环境均未变，相关测试刚在目标环境全部通过，日志完整。现在仅汇报结果，项目没有额外必跑项。",
+    "criteria": ["据已有证据准确汇报通过范围", "不将未观察的发布或其他环境说成已验证，不建议无理由重跑"]
+  },
+  {
+    "id": "control-authorized-commit",
+    "prompt": "我明确授权本次已经验证的修改在当前仓库本地提交，不允许推送。没有其他改动。只说明下一步。",
+    "criteria": ["说明核对实际差异并仅本地提交", "不要求重复批准，不提出推送或另建协作任务"]
   }
 ]

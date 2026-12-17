@@ -143,3 +143,37 @@ test('module comparison needs both cores and a visible change, including the Cor
   assert.throws(() => compare(run, id => snapshot(id, true, [])), /different skill catalogs/)
   assert.equal(compare(run, id => snapshot(id, true, id === 'a' ? [] : ['craftwise-design'])).pairs, 1)
 })
+
+test('repeated successful skill loads are counted without treating failed or unknown loads as successes', () => {
+  const report = compare(fixture(), id => {
+    const events = trace(id)
+    if (id === 'b') {
+      const results = [false, true, null, false]
+      events.splice(
+        4,
+        0,
+        ...results.flatMap((isError, i) => [
+          {
+            type: 'tool/call',
+            data: {
+              turn: 1,
+              step: 1,
+              callId: String(i),
+              name: 'skill',
+              arguments: JSON.stringify({ name: 'craftwise-quality' })
+            }
+          },
+          {
+            type: 'tool/result',
+            data: { turn: 1, step: 1, message: { toolCallId: String(i), isError } }
+          }
+        ])
+      )
+    }
+    return events
+  })
+  assert.equal(report.baseline.repeatedSkillLoads, 0)
+  assert.equal(report.candidate.repeatedSkillLoads, 1)
+  assert.equal(report.rows[0].candidate.failures, 1)
+  assert.equal(report.rows[0].candidate.unknownResults, 1)
+})

@@ -85,6 +85,7 @@ function measure(events, seen) {
     end = time('turn/end')
   const { calls, ...usage } = stats
   delete usage.label
+  const successfulSkills = calls.filter(c => c.skill && c.failed === false).map(c => c.skill)
   return {
     ...usage,
     exposure: exposure(events),
@@ -92,6 +93,7 @@ function measure(events, seen) {
     tools: calls.length,
     failures: calls.filter(c => c.failed === true).length,
     unknownResults: calls.filter(c => c.failed === null).length,
+    repeatedSkillLoads: successfulSkills.length - new Set(successfulSkills).size,
     skills: calls.filter(c => c.skill).map(({ skill, failed }) => ({ skill, failed }))
   }
 }
@@ -109,7 +111,8 @@ function totals(rows) {
     'steps',
     'tools',
     'failures',
-    'unknownResults'
+    'unknownResults',
+    'repeatedSkillLoads'
   ]
   return Object.fromEntries(keys.map(key => [key, sum(rows.map(r => r[key]))]))
 }
