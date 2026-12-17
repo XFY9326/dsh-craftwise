@@ -34,4 +34,4 @@
 
 对组件测试可观察的公开行为与可访问语义；异步竞争用受控完成顺序，不靠固定延时碰运气。复杂业务提交检查实际结果及不应出现的副作用，Mock 只证明其覆盖的边界。跨模块一致性、并发和持久化按风险使用真实集成环境；具体门禁原则由 craftwise-quality 支撑。
 
-方法来源与适用范围：上述为本地独立工程方法，状态归属与避免重复事实可参照 [React 状态结构](https://react.dev/learn/choosing-the-state-structure) 的具体实例（不要求 React）；Web 取消机制查 [MDN AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController)，其他平台查各自 API。稳定方法无需联网执行，框架具体生命周期、缓存和请求行为按项目版本核实。
+方法来源与适用范围：上述为本地独立工程方法，状态归属与避免重复事实可参照 [React 状态结构](https://react.dev/learn/choosing-the-state-structure) 的具体实例（不要求 React）；具体取消 API 以实际平台的本地版本资料、源码、类型或实验核对；[MDN AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) 仅为 Web 实现的可选补证入口。稳定方法无需联网执行，框架具体生命周期、缓存和请求行为按项目版本核实。
