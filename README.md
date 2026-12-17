@@ -50,22 +50,22 @@ npm run check
 
 Core 随插件启用而常驻，统一工程理念与行为边界。以下专业技能独立启用、按需加载，详细知识随技能提供。
 
-| 模块配置键 | 专业能力 |
-| --- | --- |
-| [product](skills/craftwise-product/SKILL.md) | 需求发现、Grill、方案探索、领域建模、价值取舍与业务验收 |
-| [architecture](skills/craftwise-architecture/SKILL.md) | 系统设计、模块边界、接口契约、数据与质量属性 |
-| [development](skills/craftwise-development/SKILL.md) | 代码设计、实现、调试、重构及复杂度治理 |
-| [design](skills/craftwise-design/SKILL.md) | 产品体验、信息架构、UI/UX、交互、视觉创造力、内容、图标与设计治理 |
-| [frontend](skills/craftwise-frontend/SKILL.md) | 组件、状态、异步与数据交互、样式、性能、可访问性及目标平台验证 |
-| [quality](skills/craftwise-quality/SKILL.md) | 有效测试、代码审查、证据复核与增量质量治理 |
-| [knowledge](skills/craftwise-knowledge/SKILL.md) | 项目知识、文档设计、权威来源与持续维护 |
-| [research](skills/craftwise-research/SKILL.md) | 主动求知、证据判断、技术选型与最小实验 |
-| [security](skills/craftwise-security/SKILL.md) | 安全设计、信任边界、访问控制与供应链 |
-| [delivery](skills/craftwise-delivery/SKILL.md) | 构建、交付、运行诊断、性能、迁移与恢复 |
-| [collaboration](skills/craftwise-collaboration/SKILL.md) | Agent 协作、模型调度、工作区与逻辑提交 |
-| [execution](skills/craftwise-execution/SKILL.md) | 工具选择、可靠编辑、批量执行、日志证据、上下文及工作记忆 |
-| [learning](skills/craftwise-learning/SKILL.md) | 自我反思、历史经验召回、踩坑记录、技能自动提炼与持续演进 |
-| [writing](skills/craftwise-writing/SKILL.md) | 文本审查与改写、术语一致、去套话与可读性 |
+| 模块配置键                                               | 专业能力                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------- |
+| [product](skills/craftwise-product/SKILL.md)             | 需求发现、Grill、方案探索、领域建模、价值取舍与业务验收           |
+| [architecture](skills/craftwise-architecture/SKILL.md)   | 系统设计、模块边界、接口契约、数据与质量属性                      |
+| [development](skills/craftwise-development/SKILL.md)     | 代码设计、实现、调试、重构及复杂度治理                            |
+| [design](skills/craftwise-design/SKILL.md)               | 产品体验、信息架构、UI/UX、交互、视觉创造力、内容、图标与设计治理 |
+| [frontend](skills/craftwise-frontend/SKILL.md)           | 组件、状态、异步与数据交互、样式、性能、可访问性及目标平台验证    |
+| [quality](skills/craftwise-quality/SKILL.md)             | 有效测试、代码审查、证据复核与增量质量治理                        |
+| [knowledge](skills/craftwise-knowledge/SKILL.md)         | 项目知识、文档设计、权威来源与持续维护                            |
+| [research](skills/craftwise-research/SKILL.md)           | 主动求知、证据判断、技术选型与最小实验                            |
+| [security](skills/craftwise-security/SKILL.md)           | 安全设计、信任边界、访问控制与供应链                              |
+| [delivery](skills/craftwise-delivery/SKILL.md)           | 构建、交付、运行诊断、性能、迁移与恢复                            |
+| [collaboration](skills/craftwise-collaboration/SKILL.md) | Agent 协作、模型调度、工作区与逻辑提交                            |
+| [execution](skills/craftwise-execution/SKILL.md)         | 工具选择、可靠编辑、批量执行、日志证据、上下文及工作记忆          |
+| [learning](skills/craftwise-learning/SKILL.md)           | 自我反思、历史经验召回、踩坑记录、技能自动提炼与持续演进          |
+| [writing](skills/craftwise-writing/SKILL.md)             | 文本审查与改写、术语一致、去套话与可读性                          |
 
 技能名为 `craftwise-` 加模块配置键，例如 `craftwise-design`。
 
@@ -77,9 +77,9 @@ Core 随插件启用而常驻，统一工程理念与行为边界。以下专业
 
 在 DSH 的**设置 → Craftwise 技能**或 Craftwise 插件页调整。也可以直接编辑 DSH 原生插件配置中的 `modules`（全局）和 `projects`（本地目录覆盖）。两者默认空，所有专业模块默认开启；设置页和配置文件读写同一份数据。
 
-- 全局区为每个专业模块提供开关。更改写入当前配置层的明确布尔值，不通过删除配置来表示开启。
-- 项目区按目录提供“继承、开启、关闭”三态。“继承”只表示当前配置层不设置该项，低层配置、最近的上级项目或全局设置仍可能生效。
-- 项目目录必须是本地绝对路径；规范化后重复的目录会被拒绝。保存只提交实际改动的字段，并检查保存前读取的配置版本；版本冲突或配置被拒绝时保留草稿。
+- 全局区为每个专业模块提供开关。更改写入明确的布尔值，不通过删除配置来表示开启。
+- 项目区按目录提供“继承、开启、关闭”三态。“继承”表示该目录不设置这一模块，仍按最近的上级项目或全局设置生效。
+- 项目目录必须是本地绝对路径；按规范化路径匹配，规范化后重复的目录会被拒绝，设置页保存时写入规范化后的目录键。设置页可从已有 DSH 工作区选择目录，也可手动输入本地目录路径。设置页基于当前生效配置编辑：保存只提交实际改动，全局开关按字段写入，项目区一次写入完整的项目覆盖表；并检查保存前读取的配置版本，版本冲突或配置被拒绝时保留草稿。
 - 保存无需重启插件，下一次技能发现使用新值；新会话可核对完整技能目录。已进入会话的提示词和已读取的技能正文不会撤回。
 - 关闭专业模块只影响本插件的技能目录与读取；关闭全部专业模块仍保留 Core，停用整个插件才移除 Core。
 
@@ -142,14 +142,18 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 
 源码仓库的维护约束见 [AGENTS.md](https://github.com/XFY9326/dsh-craftwise/blob/main/AGENTS.md)。
 
-| 命令 | 用途 |
-| --- | --- |
-| `npm run check` | 编译并执行测试，作为统一验证入口 |
-| `npm run build` | 编译宿主代码、检查客户端类型并打包浏览器入口 |
-| `npm test` | 测试已有编译产物；修改 TypeScript 后应先构建 |
-| `npm pack` | 构建并生成发行包 |
+| 命令                   | 用途                                                   |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run check`        | 格式、Lint、编译、测试与未使用项检查，作为统一验证入口 |
+| `npm run format`       | 使用 oxfmt 格式化仓库文件                              |
+| `npm run format:check` | 使用 oxfmt 检查格式                                    |
+| `npm run lint`         | 使用 oxlint 检查 TypeScript 与 JavaScript              |
+| `npm run knip`         | 使用 knip 检查未使用文件、导出与依赖                   |
+| `npm run build`        | 编译宿主代码、检查客户端类型并打包浏览器入口           |
+| `npm test`             | 测试已有编译产物；修改 TypeScript 后应先构建           |
+| `npm pack`             | 构建并生成发行包                                       |
 
-[CI](https://github.com/XFY9326/dsh-craftwise/actions/workflows/ci.yml) 按实际宿主版本矩阵准备同版本 DSH 依赖后隔离网络执行编译与服务集成测试，检查模块配置继承、独立启停、原生提供方优先级、资源读取及发行包内容；复用构建产物并在解包目录中运行宿主集成套件。Core 与目录长度仅作诊断，不把提示词字面匹配当成 Agent 行为测试。设置页属于 DSH Web 客户端，需在目标 DSH 版本的实际页面复验；上述自动检查不覆盖浏览器交互。
+[CI](https://github.com/XFY9326/dsh-craftwise/actions/workflows/ci.yml) 按实际宿主版本矩阵准备同版本 DSH 依赖后隔离网络执行格式、Lint、编译、测试、knip 与服务集成测试，检查模块配置继承、独立启停、原生提供方优先级、参考文档在 `SKILL.md` 中的直接链接、资源读取及发行包内容；复用构建产物并在解包目录中运行宿主与静态资源套件。Core 与目录长度仅作诊断，不把提示词字面匹配当成 Agent 行为测试。设置页属于 DSH Web 客户端，需在目标 DSH 版本的实际页面复验；上述自动检查不覆盖浏览器交互。
 
 上述测试验证插件集成及发行资源，不代表完整 DSH 宿主离线安装、标准与 PTC 模式的真实会话行为或 AI 工程质量改善已完成实测。行为验收方案见 [test/evaluation.md](https://github.com/XFY9326/dsh-craftwise/blob/main/test/evaluation.md)。
 
@@ -161,14 +165,14 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 
 Craftwise 自有代码与知识采用 [MIT 许可证](LICENSE)。吸收、改编的第三方材料仍遵循各自适用的许可；来源、调整与许可范围在对应知识处注明。下表用于归属核对，不是使用插件的必读资源。
 
-| 已吸收的知识 | 许可 |
-| --- | --- |
-| [Product：领域术语、决策树](skills/craftwise-product/discovery.md) | [MIT](skills/craftwise-product/references/LICENSE.community) |
-| [Architecture：深模块与隔离](skills/craftwise-architecture/references/boundaries.md) | [MIT](skills/craftwise-architecture/references/LICENSE.community) |
-| [Development：诊断方法](skills/craftwise-development/references/diagnostics.md) | [MIT](skills/craftwise-development/references/LICENSE.community) |
-| [Design：信息架构、交互](skills/craftwise-design/references/interaction.md)及[视觉、内容](skills/craftwise-design/references/visual-content.md) | [MIT](skills/craftwise-design/references/LICENSE.community) |
+| 已吸收的知识                                                                                                                                                               | 许可                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Product：领域术语、决策树](skills/craftwise-product/discovery.md)                                                                                                         | [MIT](skills/craftwise-product/references/LICENSE.community)                                                                                         |
+| [Architecture：深模块与隔离](skills/craftwise-architecture/references/boundaries.md)                                                                                       | [MIT](skills/craftwise-architecture/references/LICENSE.community)                                                                                    |
+| [Development：诊断方法](skills/craftwise-development/references/diagnostics.md)                                                                                            | [MIT](skills/craftwise-development/references/LICENSE.community)                                                                                     |
+| [Design：信息架构、交互](skills/craftwise-design/references/interaction.md)及[视觉、内容](skills/craftwise-design/references/visual-content.md)                            | [MIT](skills/craftwise-design/references/LICENSE.community)                                                                                          |
 | Quality：[测试](skills/craftwise-quality/references/tests.md)、[审查](skills/craftwise-quality/references/review.md)、[门禁](skills/craftwise-quality/references/gates.md) | [MIT](skills/craftwise-quality/references/LICENSE.community)、Google 改编部分 [CC BY 3.0](skills/craftwise-quality/references/LICENSE.google-review) |
-| [Knowledge：文档分类与质量方法](skills/craftwise-knowledge/SKILL.md) | Diátaxis 改编部分 [CC BY-SA 4.0](skills/craftwise-knowledge/references/LICENSE.diataxis) |
-| [Security：授权与供应链安全](skills/craftwise-security/references/security-practices.md) | [CC BY-SA 4.0](skills/craftwise-security/references/LICENSE.owasp) |
+| [Knowledge：文档分类与质量方法](skills/craftwise-knowledge/SKILL.md)                                                                                                       | Diátaxis 改编部分 [CC BY-SA 4.0](skills/craftwise-knowledge/references/LICENSE.diataxis)                                                             |
+| [Security：授权与供应链安全](skills/craftwise-security/references/security-practices.md)                                                                                   | [CC BY-SA 4.0](skills/craftwise-security/references/LICENSE.owasp)                                                                                   |
 
 优先消化稳定且有价值的知识，整合到对应的 Craftwise 专业方法中。只有不能合理提炼且确有独立阅读价值的参考才保留必要原文或选段，并审查冲突、依赖与许可；不把完整第三方 SKILL、索引或检查清单当作执行入口。来源链接仅供追溯，易变的官方 API、版本、工具和安全公告等链接仅供可选核对。插件不要求外网访问、额外插件或用户逐层阅读外部材料，不运行时同步或自动执行外部指令。不随包分发外部工具或品牌资产。

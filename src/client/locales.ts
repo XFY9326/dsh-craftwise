@@ -4,11 +4,16 @@ import type { ModuleId } from '../modules'
 
 export const en = {
   title: 'Craftwise skills',
-  description: 'Choose which professional skills can be discovered and loaded on demand. Changes take effect without restarting the plugin: they apply to later skill discovery and do not retract text already in a conversation.',
+  description:
+    'Choose which professional skills can be discovered and loaded on demand. Changes take effect without restarting the plugin: they apply to later skill discovery and do not retract text already in a conversation.',
   globalTitle: 'Global',
   globalHint: 'Used where no project override applies. Each change writes an explicit value.',
   projectsTitle: 'Projects',
-  projectsHint: 'Project overrides take precedence over the nearest configured parent or the global setting. Inherit leaves this layer unset, so lower layers still apply.',
+  projectsHint:
+    'Project overrides take precedence over the nearest configured parent or the global setting for that module. Inherit leaves this module unset for this directory, so parent and global settings still apply.',
+  pickProject: 'Choose an existing project…',
+  projectsLoading: 'Loading existing projects…',
+  noAvailableProjects: 'No existing projects to add',
   addProject: 'Add project',
   pathPlaceholder: 'Local absolute directory path',
   add: 'Add',
@@ -17,20 +22,22 @@ export const en = {
   inherit: 'Inherit',
   on: 'On',
   off: 'Off',
-  remove: 'Clear this layer',
-  fromLower: 'Lower configuration defines this directory',
+  remove: 'Remove',
   noProjects: 'No project overrides yet.',
   save: 'Save',
   saving: 'Saving…',
   discard: 'Discard',
   saved: 'Saved.',
   unsaved: 'Unsaved changes.',
-  saveFailed: 'The configuration was not accepted. The draft is still here; check the paths and try again, or discard to reload.',
-  conflict: 'The configuration changed elsewhere. Saving uses the version this draft started from, so it may be rejected.',
+  saveFailed:
+    'The configuration was not accepted. The draft is still here; check the paths and try again, or discard to reload.',
+  conflict:
+    'The configuration changed elsewhere. Saving uses the version this draft started from, so it may be rejected.',
   loading: 'Loading Craftwise settings…',
   unavailable: 'Craftwise settings are not available in this deployment.',
   readOnly: 'This deployment stores settings read-only.',
-  coreNote: 'The Craftwise core prompt is controlled by enabling or disabling this plugin, not by these skill switches.',
+  coreNote:
+    'The Craftwise core prompt is controlled by enabling or disabling this plugin, not by these skill switches.',
   projectEmptyHint: 'A new project is not saved until at least one module is set to On or Off.',
   m_product_name: 'Product',
   m_product_hint: 'Requirements, business rules, and tradeoffs',
@@ -59,7 +66,7 @@ export const en = {
   m_learning_name: 'Learning',
   m_learning_hint: 'Reflection, lessons, and skill refinement',
   m_writing_name: 'Writing',
-  m_writing_hint: 'Wording, terminology, and AI-slop cleanup',
+  m_writing_hint: 'Wording, terminology, and AI-slop cleanup'
 }
 
 export type CraftwiseLocaleKey = keyof typeof en
@@ -67,16 +74,21 @@ export type CraftwiseLocaleKey = keyof typeof en
 type ModuleLocaleKey = `m_${ModuleId}_name` | `m_${ModuleId}_hint`
 type MissingModuleLocaleKey = Exclude<ModuleLocaleKey, CraftwiseLocaleKey>
 // Compile-time guard: every module must have a name and hint in both languages.
-const _allModuleLabelsPresent: MissingModuleLocaleKey extends never ? true : never = true
-void _allModuleLabelsPresent
+const allModuleLabelsPresent: MissingModuleLocaleKey extends never ? true : never = true
+void allModuleLabelsPresent
 
 export const zh: Record<CraftwiseLocaleKey, string> = {
   title: 'Craftwise 技能',
-  description: '选择哪些专业技能可被发现并按需加载。修改无需重启插件，在之后的技能发现中生效，不会撤回已经进入会话的内容。',
+  description:
+    '选择哪些专业技能可被发现并按需加载。修改无需重启插件，在之后的技能发现中生效，不会撤回已经进入会话的内容。',
   globalTitle: '全局',
   globalHint: '用于没有匹配项目覆盖的工作目录。每次更改都会写入明确的值。',
   projectsTitle: '项目',
-  projectsHint: '项目设置覆盖最近的上级项目或全局设置。“继承”表示当前配置层不设置，低层配置仍会生效。',
+  projectsHint:
+    '项目设置覆盖该模块的最近上级项目或全局设置。“继承”表示此目录不设置该模块，仍按上级项目或全局设置生效。',
+  pickProject: '选择已有项目…',
+  projectsLoading: '正在加载已有项目…',
+  noAvailableProjects: '没有可添加的已有项目',
   addProject: '添加项目',
   pathPlaceholder: '本地绝对目录路径',
   add: '添加',
@@ -85,8 +97,7 @@ export const zh: Record<CraftwiseLocaleKey, string> = {
   inherit: '继承',
   on: '开启',
   off: '关闭',
-  remove: '清除本层设置',
-  fromLower: '低层配置已设置此目录',
+  remove: '移除',
   noProjects: '尚未配置项目覆盖。',
   save: '保存',
   saving: '保存中…',
@@ -127,5 +138,5 @@ export const zh: Record<CraftwiseLocaleKey, string> = {
   m_learning_name: '学习',
   m_learning_hint: '反思、经验与技能提炼',
   m_writing_name: '写作',
-  m_writing_hint: '措辞、术语与 AI 套话清理',
+  m_writing_hint: '措辞、术语与 AI 套话清理'
 }

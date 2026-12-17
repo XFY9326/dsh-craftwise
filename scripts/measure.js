@@ -13,8 +13,13 @@ export function summarize([header, ...events]) {
   }
   // This small evaluator does not implement the host's attempt-level token meter.
   // A retry or interrupted response can carry usage outside assistant/message.
-  if (events.some(e => ['assistant/attempt', 'llm/retry', 'llm/retry-started'].includes(e.type)
-    || (e.type === 'assistant/message' && e.data.interrupted))) {
+  if (
+    events.some(
+      e =>
+        ['assistant/attempt', 'llm/retry', 'llm/retry-started'].includes(e.type) ||
+        (e.type === 'assistant/message' && e.data.interrupted)
+    )
+  ) {
     throw new Error('Unsupported retry or interrupted response; usage may be incomplete')
   }
   const turn = data('turn/start')[0].turn
@@ -27,10 +32,18 @@ export function summarize([header, ...events]) {
   // responses to their actual model routes, not the selected preference.
   const routes = messages.map(m => m.message?.source)
   const model = routes[0]
-  if (!routes.every(route => route?.kind === 'model'
-    && typeof route.provider === 'string' && route.provider.trim()
-    && typeof route.model === 'string' && route.model.trim()
-    && route.provider === model?.provider && route.model === model?.model)) {
+  if (
+    !routes.every(
+      route =>
+        route?.kind === 'model' &&
+        typeof route.provider === 'string' &&
+        route.provider.trim() &&
+        typeof route.model === 'string' &&
+        route.model.trim() &&
+        route.provider === model?.provider &&
+        route.model === model?.model
+    )
+  ) {
     throw new Error('Expected one actual model route')
   }
   let activeTurn = false
@@ -40,25 +53,33 @@ export function summarize([header, ...events]) {
   const pending = new Set()
   const settled = new Map()
   const keyOf = (step, id) => JSON.stringify([step, id])
-  for (const {type, data: entry} of events) {
+  for (const { type, data: entry } of events) {
     if (type === 'turn/start') activeTurn = true
     else if (type === 'turn/end') {
       if (!activeTurn || activeStep !== null) throw new Error('Incomplete step trace')
       activeTurn = false
     } else if (type === 'step/start') {
-      if (!activeTurn || entry.turn !== turn || activeStep !== null || !Number.isSafeInteger(entry.step) || seenSteps.has(entry.step)) {
+      if (
+        !activeTurn ||
+        entry.turn !== turn ||
+        activeStep !== null ||
+        !Number.isSafeInteger(entry.step) ||
+        seenSteps.has(entry.step)
+      ) {
         throw new Error('Invalid step trace')
       }
       activeStep = entry.step
       responded = false
       seenSteps.add(entry.step)
     } else if (type === 'step/end') {
-      if (!activeTurn || activeStep === null || entry.turn !== turn || entry.step !== activeStep) throw new Error('Invalid step trace')
+      if (!activeTurn || activeStep === null || entry.turn !== turn || entry.step !== activeStep)
+        throw new Error('Invalid step trace')
       if (pending.size) throw new Error('Incomplete tool trace')
       if (!responded) throw new Error('Incomplete step trace: missing assistant response')
       activeStep = null
     } else if (['assistant/message', 'tool/call', 'tool/result'].includes(type)) {
-      if (!activeTurn || activeStep === null || entry.turn !== turn || entry.step !== activeStep) throw new Error('Event outside active step')
+      if (!activeTurn || activeStep === null || entry.turn !== turn || entry.step !== activeStep)
+        throw new Error('Event outside active step')
       if (type === 'assistant/message') {
         if (responded || !Array.isArray(entry.message?.content)) throw new Error('Invalid assistant response trace')
         responded = true
@@ -93,7 +114,12 @@ export function summarize([header, ...events]) {
         // Failed calls may carry invalid JSON. Retain the call, never its raw arguments.
       }
     }
-    return {step: call.step, tool: call.name, skill, failed: typeof result.isError === 'boolean' ? result.isError : null}
+    return {
+      step: call.step,
+      tool: call.name,
+      skill,
+      failed: typeof result.isError === 'boolean' ? result.isError : null
+    }
   })
   // Preserve missing or impossible counters instead of inventing a value.
   // DSH reports uncached input, cache buckets, and output separately.
@@ -120,17 +146,29 @@ export function summarize([header, ...events]) {
   const firstOutput = bucket(first, 'outputTokens')
   return {
     label: data('subagent/descriptor')[0]?.label,
-    provider: model.provider, model: model.model,
+    provider: model.provider,
+    model: model.model,
     firstPrompt: firstTotal !== null && firstOutput !== null ? firstTotal - firstOutput : null,
-    steps: steps.length, responses: messages.length,
-    reasoningSteps: new Set(messages.filter(m => m.message.content.some(block => block.type === 'reasoning')).map(m => m.step)).size,
-    input: sum('inputTokens'), cacheRead: sum('cacheReadTokens'), cacheWrite: sum('cacheWriteTokens'),
-    output: sum('outputTokens'), reasoning: sum('reasoningTokens'), total: sum('totalTokens'), calls,
+    steps: steps.length,
+    responses: messages.length,
+    reasoningSteps: new Set(
+      messages.filter(m => m.message.content.some(block => block.type === 'reasoning')).map(m => m.step)
+    ).size,
+    input: sum('inputTokens'),
+    cacheRead: sum('cacheReadTokens'),
+    cacheWrite: sum('cacheWriteTokens'),
+    output: sum('outputTokens'),
+    reasoning: sum('reasoningTokens'),
+    total: sum('totalTokens'),
+    calls
   }
 }
 
 export function readSession(path) {
-  const text = zstdDecompressSync(readFileSync(path), {maxOutputLength: 32 * 1024 * 1024, rejectGarbageAfterEnd: true})
+  const text = zstdDecompressSync(readFileSync(path), {
+    maxOutputLength: 32 * 1024 * 1024,
+    rejectGarbageAfterEnd: true
+  })
   return text.toString().trim().split('\n').map(JSON.parse)
 }
 
@@ -141,7 +179,9 @@ if (import.meta.main) {
       console.log(JSON.stringify(summarize(readSession(path))))
     } catch (error) {
       // Malformed JSON errors can quote private message text.
-      console.error(`Sample ${index + 1}: ${error instanceof SyntaxError ? 'Invalid JSON' : error.code ?? error.message}`)
+      console.error(
+        `Sample ${index + 1}: ${error instanceof SyntaxError ? 'Invalid JSON' : (error.code ?? error.message)}`
+      )
       process.exitCode = 1
     }
   }

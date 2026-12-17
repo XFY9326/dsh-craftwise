@@ -15,15 +15,29 @@ const sum = values => {
 export function plan(cases) {
   if (!Array.isArray(cases) || !cases.length) throw Error('Expected a nonempty case bank')
   const ids = new Set()
-  const pairs = cases.map(({id, prompt, criteria}, i) => {
-    if (!nonempty(id) || ids.has(id) || !nonempty(prompt) || !Array.isArray(criteria)
-      || !criteria.length || !criteria.every(nonempty) || new Set(criteria).size !== criteria.length) {
+  const pairs = cases.map(({ id, prompt, criteria }, i) => {
+    if (
+      !nonempty(id) ||
+      ids.has(id) ||
+      !nonempty(prompt) ||
+      !Array.isArray(criteria) ||
+      !criteria.length ||
+      !criteria.every(nonempty) ||
+      new Set(criteria).size !== criteria.length
+    ) {
       throw Error(`Invalid case ${i + 1}`)
     }
     ids.add(id)
-    return {id, prompt, criteria, first: sides[i % 2], baseline: {file: '', score: ''}, candidate: {file: '', score: ''}}
+    return {
+      id,
+      prompt,
+      criteria,
+      first: sides[i % 2],
+      baseline: { file: '', score: '' },
+      candidate: { file: '', score: '' }
+    }
   })
-  return {mode: '', baseline: '', candidate: '', pairs}
+  return { mode: '', baseline: '', candidate: '', pairs }
 }
 
 // First request only: later tool output and user text cannot establish activation.
@@ -39,17 +53,26 @@ export function exposure(events) {
   const message = systems.length === 1 ? systems[0].data.message : null
   const sections = message?.source.sections
   const catalog = catalogs.length === 1 ? catalogs[0].data.source : null
-  let core = null, skills = null
+  let core = null,
+    skills = null
   if (Array.isArray(sections) && sections.length && sections.every(s => nonempty(s?.name))) {
     const matches = sections.filter(s => s.name === 'craftwise:core')
     if (!matches.length) core = false
-    else if (matches.length === 1 && matches[0].state === 'active' && count(matches[0].contentIndex)
-        && nonempty(message.content?.[matches[0].contentIndex]?.text)) core = true
+    else if (
+      matches.length === 1 &&
+      matches[0].state === 'active' &&
+      count(matches[0].contentIndex) &&
+      nonempty(message.content?.[matches[0].contentIndex]?.text)
+    )
+      core = true
   }
   if (catalog?.form === 'catalog' && Array.isArray(catalog.entries) && catalog.entries.every(s => nonempty(s?.name))) {
-    skills = catalog.entries.map(s => s.name).filter(name => /^craftwise-[a-z0-9-]+$/.test(name)).sort()
+    skills = catalog.entries
+      .map(s => s.name)
+      .filter(name => /^craftwise-[a-z0-9-]+$/.test(name))
+      .sort()
   }
-  return {core, skills}
+  return { core, skills }
 }
 
 function measure(events, seen) {
@@ -58,54 +81,93 @@ function measure(events, seen) {
   if (!nonempty(id) || seen.has(id)) throw Error('Missing or reused session id')
   seen.add(id)
   const time = type => events.find(e => e.type === type).time
-  const start = time('turn/start'), end = time('turn/end')
-  const {label, calls, ...usage} = stats
-  return {...usage, exposure: exposure(events), durationMs: count(start) && count(end) && end >= start ? end - start : null,
-    tools: calls.length, failures: calls.filter(c => c.failed === true).length,
+  const start = time('turn/start'),
+    end = time('turn/end')
+  const { calls, ...usage } = stats
+  delete usage.label
+  return {
+    ...usage,
+    exposure: exposure(events),
+    durationMs: count(start) && count(end) && end >= start ? end - start : null,
+    tools: calls.length,
+    failures: calls.filter(c => c.failed === true).length,
     unknownResults: calls.filter(c => c.failed === null).length,
-    skills: calls.filter(c => c.skill).map(({skill, failed}) => ({skill, failed}))}
+    skills: calls.filter(c => c.skill).map(({ skill, failed }) => ({ skill, failed }))
+  }
 }
 
 function totals(rows) {
-  const keys = ['total', 'input', 'cacheRead', 'cacheWrite', 'output', 'reasoning', 'firstPrompt',
-    'durationMs', 'steps', 'tools', 'failures', 'unknownResults']
+  const keys = [
+    'total',
+    'input',
+    'cacheRead',
+    'cacheWrite',
+    'output',
+    'reasoning',
+    'firstPrompt',
+    'durationMs',
+    'steps',
+    'tools',
+    'failures',
+    'unknownResults'
+  ]
   return Object.fromEntries(keys.map(key => [key, sum(rows.map(r => r[key]))]))
 }
 
 export function compare(run, load = readSession) {
-  const {mode, baseline, candidate, pairs} = run
-  if (!['plugin', 'content', 'module'].includes(mode) || !nonempty(baseline) || !nonempty(candidate)
-      || baseline === candidate) throw Error('Set mode and distinct baseline/candidate labels')
+  const { mode, baseline, candidate, pairs } = run
+  if (
+    !['plugin', 'content', 'module'].includes(mode) ||
+    !nonempty(baseline) ||
+    !nonempty(candidate) ||
+    baseline === candidate
+  )
+    throw Error('Set mode and distinct baseline/candidate labels')
   plan(pairs) // Revalidate the frozen bank, including duplicate pair ids.
   const seen = new Set()
   let route
   const rows = pairs.map(pair => {
     if (pair.exclude !== undefined && !nonempty(pair.exclude)) throw Error(`${pair.id}: expected exclusion reason`)
-    const row = {id: pair.id, items: pair.criteria.length, excluded: nonempty(pair.exclude)}
+    const row = { id: pair.id, items: pair.criteria.length, excluded: nonempty(pair.exclude) }
     for (const side of sides) {
-      const {file, score} = pair[side] ?? {}
+      const { file, score } = pair[side] ?? {}
       if (!nonempty(file)) throw Error(`${pair.id}/${side}: missing file`)
       if (!row.excluded && (!nonempty(score) || score.length !== row.items || /[^01]/.test(score))) {
         throw Error(`${pair.id}/${side}: expected one binary digit per criterion`)
       }
       let events
-      try { events = load(file) } catch { throw Error(`${pair.id}/${side}: unreadable session or invalid data`) }
+      try {
+        events = load(file)
+      } catch {
+        throw Error(`${pair.id}/${side}: unreadable session or invalid data`)
+      }
       let usage
-      try { usage = measure(events, seen) } catch (error) {
+      try {
+        usage = measure(events, seen)
+      } catch (error) {
         const reason = error instanceof TypeError ? 'invalid trace' : error.message
-        throw Error(`${pair.id}/${side}: ${reason}`)
+        throw Error(`${pair.id}/${side}: ${reason}`, { cause: error })
       }
       route ??= usage
-      if (route.provider !== usage.provider || route.model !== usage.model) throw Error(`${pair.id}/${side}: model route mismatch`)
-      row[side] = row.excluded ? {...usage, score: null, points: null}
-        : {...usage, score, points: score.split('1').length - 1}
+      if (route.provider !== usage.provider || route.model !== usage.model)
+        throw Error(`${pair.id}/${side}: model route mismatch`)
+      row[side] = row.excluded
+        ? { ...usage, score: null, points: null }
+        : { ...usage, score, points: score.split('1').length - 1 }
     }
-    const a = row.baseline.exposure, b = row.candidate.exposure
+    const a = row.baseline.exposure,
+      b = row.candidate.exposure
     if (mode === 'plugin' && (a.core !== false || a.skills?.length !== 0 || b.core !== true || b.skills === null)) {
       throw Error(`${pair.id}: expected verified plugin off/on snapshots`)
     }
-    if (mode === 'module' && (a.core !== true || b.core !== true || !a.skills || !b.skills
-        || JSON.stringify(a.skills) === JSON.stringify(b.skills))) {
+    if (
+      mode === 'module' &&
+      (a.core !== true ||
+        b.core !== true ||
+        !a.skills ||
+        !b.skills ||
+        JSON.stringify(a.skills) === JSON.stringify(b.skills))
+    ) {
       throw Error(`${pair.id}: expected active Core and different skill catalogs`)
     }
     row.delta = row.excluded ? null : row.candidate.points - row.baseline.points
@@ -113,15 +175,30 @@ export function compare(run, load = readSession) {
   })
   const scored = rows.filter(r => !r.excluded)
   const excluded = rows.filter(r => r.excluded).map(r => r.id)
-  const group = side => ({label: run[side], ...totals(rows.map(r => r[side])),
-    points: sum(scored.map(r => r[side].points)), full: scored.filter(r => r[side].points === r.items).length})
-  const a = group('baseline'), b = group('candidate')
+  const group = side => ({
+    label: run[side],
+    ...totals(rows.map(r => r[side])),
+    points: sum(scored.map(r => r[side].points)),
+    full: scored.filter(r => r[side].points === r.items).length
+  })
+  const a = group('baseline'),
+    b = group('candidate')
   const items = sum(scored.map(r => r.items))
-  return {mode, pairs: rows.length, scored: scored.length, excluded, items,
-    baseline: a, candidate: b, wins: scored.filter(r => r.delta > 0).length,
-    ties: scored.filter(r => r.delta === 0).length, losses: scored.filter(r => r.delta < 0).length,
-    deltaPointsPct: items ? 100 * (b.points - a.points) / items : null,
-    deltaTotalPct: a.total && b.total !== null ? 100 * (b.total - a.total) / a.total : null, rows}
+  return {
+    mode,
+    pairs: rows.length,
+    scored: scored.length,
+    excluded,
+    items,
+    baseline: a,
+    candidate: b,
+    wins: scored.filter(r => r.delta > 0).length,
+    ties: scored.filter(r => r.delta === 0).length,
+    losses: scored.filter(r => r.delta < 0).length,
+    deltaPointsPct: items ? (100 * (b.points - a.points)) / items : null,
+    deltaTotalPct: a.total && b.total !== null ? (100 * (b.total - a.total)) / a.total : null,
+    rows
+  }
 }
 
 if (import.meta.main) {
@@ -133,15 +210,18 @@ if (import.meta.main) {
     let output
     if (action === 'inspect') {
       const events = readSession(path)
-      output = {...exposure(events), responses: events.filter(e => e.type === 'assistant/message').length,
-        completed: events.filter(e => e.type === 'turn/end' && e.data?.reason?.kind === 'completed').length}
+      output = {
+        ...exposure(events),
+        responses: events.filter(e => e.type === 'assistant/message').length,
+        completed: events.filter(e => e.type === 'turn/end' && e.data?.reason?.kind === 'completed').length
+      }
     } else {
       const input = JSON.parse(readFileSync(path, 'utf8'))
       output = action === 'init' ? plan(input) : compare(input, file => readSession(resolve(dirname(path), file)))
     }
     console.log(JSON.stringify(output, null, 2))
   } catch (error) {
-    console.error(error instanceof SyntaxError ? 'Invalid JSON' : error.code ?? error.message)
+    console.error(error instanceof SyntaxError ? 'Invalid JSON' : (error.code ?? error.message))
     process.exitCode = 1
   }
 }

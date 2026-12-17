@@ -27,6 +27,7 @@
 涉及真实新旧实例共存的迁移时给出起点、可兼容的中间态、切换证据和最后可回退点。例如从同步发信切换到任务投递，先让新旧实例都识别投递归属，再按报名记录只选一种路径；回退时停止分配新任务，保留已有任务的处理者，避免两条路径同时补发。没有真实兼容需求时直接更新契约及消费者，避免长期双实现。未经授权不执行生产切换。
 
 ## 社区参考
+
 - [OpenAI Harness Engineering](https://openai.com/index/harness-engineering/) 的可执行架构约束与知识维护；[Does the Agent's Map Match the Territory?](https://arxiv.org/abs/2611.29916) 对上下文规则和实际架构失配的研究。独立归纳，按实际项目风险和收益选择，不要求统一框架或全量治理。
 
 - [Michael Nygard：记录架构决定](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)：用短记录保存约束和后果。

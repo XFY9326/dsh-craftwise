@@ -19,7 +19,7 @@ const result = await build({
   jsx: 'transform',
   jsxFactory: 'React.createElement',
   jsxFragment: 'React.Fragment',
-  logLevel: 'warning',
+  logLevel: 'warning'
 })
 
 const code = result.outputFiles[0].text

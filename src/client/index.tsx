@@ -2,11 +2,10 @@
 
 import type * as ReactModule from 'react'
 import { domains, type ModuleId } from '../modules'
-import {
-  addProject, buildChanges, createDraft, hasUserProject, removeProject,
-  setGlobalFlag, setProjectFlag,
-} from '../settings-model'
+import { isAbsoluteDirectory, normalizeDirectory } from '../paths'
+import { addProject, buildChanges, createDraft, removeProject, setGlobalFlag, setProjectFlag } from '../settings-model'
 import type { ConfigSnapshot, SettingsChange, SettingsDraft, SwitchState } from '../settings-model'
+import { availableWorkspaceOptions, workspaceOptionLabel, type WorkspaceOption } from '../workspace-options'
 import { en, zh } from './locales'
 
 declare function require(id: string): unknown
@@ -22,8 +21,6 @@ interface ConfigForm {
 interface NamespaceView {
   ns: string
   value: unknown
-  base?: unknown
-  user?: unknown
   revision: number
 }
 
@@ -43,6 +40,13 @@ interface SettingsDescribeFace {
   subscribe(listener: () => void): () => void
   ensure(): Promise<void>
 }
+
+interface WorkspaceSnapshot {
+  items: readonly WorkspaceOption[]
+  phase: 'pending' | 'ready'
+}
+
+type UseWorkspaces = <S>(selector: (snapshot: WorkspaceSnapshot) => S) => S
 
 interface ClientContext {
   locale: {
@@ -65,6 +69,7 @@ interface CraftwiseSettingsProps {
   t: (key: string) => string
   form: ConfigForm
   mirror: SettingsDescribeFace
+  useWorkspaces?: UseWorkspaces
 }
 
 const CSS = `
@@ -72,13 +77,13 @@ const CSS = `
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 760px;
+  max-width: 720px;
   color: var(--dsw-alias-label-primary);
 }
 .craftwise-header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 .craftwise-title {
   margin: 0;
@@ -86,7 +91,12 @@ const CSS = `
   font-weight: 500;
   line-height: 24px;
 }
-.craftwise-description,
+.craftwise-description {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 14px;
+  line-height: 22px;
+}
 .craftwise-hint,
 .craftwise-note,
 .craftwise-project-note,
@@ -95,10 +105,6 @@ const CSS = `
   color: var(--dsw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
-}
-.craftwise-description {
-  font-size: 13px;
-  line-height: 20px;
 }
 .craftwise-group {
   display: flex;
@@ -113,6 +119,8 @@ const CSS = `
   line-height: 18px;
 }
 .craftwise-card {
+  box-sizing: border-box;
+  padding: 0 16px;
   border: 0.5px solid var(--dsw-alias-settings-card-stroke);
   border-radius: var(--dsw-radius-xl);
   background: var(--dsw-alias-settings-card-fill);
@@ -121,18 +129,18 @@ const CSS = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 14px;
+  gap: 24px;
+  padding: 16px 0;
 }
 .craftwise-row + .craftwise-row {
-  border-top: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
 }
 .craftwise-row-text,
 .craftwise-project-head-text,
 .craftwise-switch-wrap {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 .craftwise-row-name {
@@ -141,16 +149,16 @@ const CSS = `
   flex-wrap: wrap;
   gap: 6px;
   font-size: 14px;
-  line-height: 20px;
+  line-height: 22px;
 }
 .craftwise-skill {
   color: var(--dsw-alias-label-tertiary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--dsw-font-markdown-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-size: 11px;
   line-height: 18px;
 }
 .craftwise-row-hint {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsw-alias-label-secondary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -163,6 +171,7 @@ const CSS = `
   padding: 2px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--dsw-alias-border-l3);
   cursor: pointer;
 }
@@ -174,8 +183,6 @@ const CSS = `
   opacity: 0.5;
 }
 .craftwise-switch:focus-visible,
-.craftwise-select:focus-visible,
-.craftwise-input:focus-visible,
 .craftwise-button:focus-visible {
   outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 2px;
@@ -185,6 +192,7 @@ const CSS = `
   width: 16px;
   height: 16px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--dsw-alias-label-primary-foreground);
   transition: transform 120ms ease;
 }
@@ -197,56 +205,84 @@ const CSS = `
 .craftwise-projects {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .craftwise-project-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border-bottom: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
 }
 .craftwise-project-path {
   overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--dsw-font-markdown-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-size: 12px;
   line-height: 18px;
 }
 .craftwise-flags {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 2px 16px;
-  padding: 6px 14px 10px;
+  gap: 4px 16px;
+  padding: 10px 0 14px;
 }
 .craftwise-flag {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 34px;
+  min-height: 36px;
   font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+.craftwise-flag > span {
+  font-weight: 500;
 }
 .craftwise-select {
   box-sizing: border-box;
   flex: 0 0 auto;
-  height: 26px;
-  min-width: 84px;
-  padding: 0 6px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-sm);
-  background: transparent;
+  height: 32px;
+  min-width: 96px;
+  max-width: 100%;
+  padding: 0 32px 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  appearance: none;
+  background-color: var(--dsw-alias-bg-layer-1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2381858C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
   color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  cursor: pointer;
+}
+.craftwise-select:focus {
+  outline: none;
+  border-color: var(--dsw-alias-state-business-primary);
+}
+.craftwise-select:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 .craftwise-select option {
   color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-settings-card-fill);
+  background: var(--dsw-alias-bg-layer-3);
+}
+.craftwise-picker {
+  box-sizing: border-box;
+  flex: 1 1 240px;
+  min-width: 200px;
+  height: 32px;
 }
 .craftwise-add {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -256,29 +292,40 @@ const CSS = `
   min-width: 180px;
   height: 32px;
   padding: 0 10px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border: 0.5px solid var(--dsw-alias-border-l4);
   border-radius: var(--dsw-radius-md);
-  background: transparent;
+  background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 22px;
 }
 .craftwise-input::placeholder {
   color: var(--dsw-alias-label-tertiary);
+}
+.craftwise-input:focus {
+  outline: none;
+  border-color: var(--dsw-alias-state-business-primary);
+}
+.craftwise-input:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 .craftwise-button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
   border-radius: var(--dsw-radius-md);
   background: transparent;
   color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 22px;
   cursor: pointer;
 }
 .craftwise-button:disabled {
@@ -289,46 +336,53 @@ const CSS = `
   background: var(--dsw-alias-button-primary-fill);
   color: var(--dsw-alias-label-primary-foreground);
 }
-.craftwise-button-primary:hover:not(:disabled) {
-  background: var(--dsw-alias-button-primary-hover);
-}
 .craftwise-button-outline {
-  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);
+  border: 0.5px solid transparent;
+  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3));
 }
-.craftwise-button-outline:hover:not(:disabled),
-.craftwise-button-ghost:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover);
+@media (hover: hover) {
+  .craftwise-button-primary:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+  }
+  .craftwise-button-outline:hover:not(:disabled),
+  .craftwise-button-ghost:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
 }
 .craftwise-button-ghost:active:not(:disabled) {
   background: var(--dsw-alias-interactive-bg-active);
 }
 .craftwise-button-small {
-  height: 26px;
-  padding: 0 8px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: var(--dsw-radius-sm);
   font-size: 12px;
+  line-height: 18px;
 }
 .craftwise-alert,
 .craftwise-warning {
   margin: 0;
-  border-radius: var(--dsw-radius-md);
-  padding: 8px 10px;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 1.5;
 }
 .craftwise-alert {
   color: var(--dsw-alias-state-error-primary);
 }
 .craftwise-warning {
-  color: var(--dsw-alias-label-secondary);
-  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-tertiary);
+}
+.craftwise-conflict {
+  color: var(--dsw-alias-state-warn-label);
 }
 .craftwise-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+.craftwise-status {
+  flex: 1;
+  min-width: 0;
 }
 .craftwise-actions {
   display: flex;
@@ -343,10 +397,6 @@ const CSS = `
   }
 }
 `
-
-function isLikelyAbsolute(path: string): boolean {
-  return path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path) || path.startsWith('\\\\')
-}
 
 function moduleLabel(t: (key: string) => string, id: ModuleId): string {
   return t(`m_${id}_name`)
@@ -367,14 +417,52 @@ function readSnapshot(mirror: SettingsDescribeFace): ConfigSnapshot {
   return {
     status: 'ready',
     value: view.value,
-    base: view.base,
-    user: view.user,
     revision: view.revision,
-    writable: state.view.writable,
+    writable: state.view.writable
   }
 }
 
-function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
+function WorkspacePickerSelect({
+  t,
+  useWorkspaces,
+  disabled,
+  projects,
+  onPick
+}: {
+  t: (key: string) => string
+  useWorkspaces: UseWorkspaces
+  disabled: boolean
+  projects: readonly string[]
+  onPick: (cwd: string) => void
+}) {
+  // oxlint-disable-next-line react/hooks -- DSH slot hooks are bound framework props.
+  const snapshot = useWorkspaces(value => value)
+  const ready = snapshot.phase === 'ready'
+  const options = ready ? availableWorkspaceOptions(projects, snapshot.items) : []
+  const placeholder = !ready ? t('projectsLoading') : options.length === 0 ? t('noAvailableProjects') : t('pickProject')
+  return (
+    <select
+      className="craftwise-select craftwise-picker"
+      aria-label={t('pickProject')}
+      disabled={disabled || !ready || options.length === 0}
+      value=""
+      onChange={event => {
+        if (event.target.value !== '') onPick(event.target.value)
+      }}
+    >
+      <option value="" disabled>
+        {placeholder}
+      </option>
+      {options.map(workspace => (
+        <option key={workspace.path} value={workspace.path}>
+          {workspaceOptionLabel(workspace)}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+function CraftwiseSettings({ t, form, mirror, useWorkspaces }: CraftwiseSettingsProps) {
   const [snapshot, setSnapshot] = React.useState<ConfigSnapshot>(() => readSnapshot(mirror))
   const [state, setState] = React.useState<{ draft: SettingsDraft; source: ConfigSnapshot } | null>(null)
   const [path, setPath] = React.useState('')
@@ -396,36 +484,53 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
   }, [snapshot, state])
 
   if (snapshot.status === 'unavailable') {
-    return <p className="craftwise-note" role="status">{t('unavailable')}</p>
+    return (
+      <p className="craftwise-note" role="status">
+        {t('unavailable')}
+      </p>
+    )
   }
   if (state === null) {
-    return <p className="craftwise-note" role="status">{t('loading')}</p>
+    return (
+      <p className="craftwise-note" role="status">
+        {t('loading')}
+      </p>
+    )
   }
 
   const { draft, source } = state
   const disabled = saving || !snapshot.writable
   const changes = buildChanges(draft, source)
   const dirty = changes.length > 0
-  const conflict = source.revision !== undefined && snapshot.revision !== undefined && source.revision !== snapshot.revision
+  const conflict =
+    source.revision !== undefined && snapshot.revision !== undefined && source.revision !== snapshot.revision
 
   function edit(next: SettingsDraft) {
-    setState(previous => previous === null ? previous : { ...previous, draft: next })
+    setState(previous => (previous === null ? previous : { ...previous, draft: next }))
     setError(null)
     setSaved(false)
   }
 
   function add() {
-    const cwd = path.trim()
-    if (cwd.length === 0 || !isLikelyAbsolute(cwd)) {
+    const entered = path.trim()
+    if (entered.length === 0 || !isAbsoluteDirectory(entered)) {
       setAddError(t('pathInvalid'))
       return
     }
+    const cwd = normalizeDirectory(entered)
     if (draft.projects.some(project => project.cwd === cwd)) {
       setAddError(t('pathDuplicate'))
       return
     }
     edit(addProject(draft, source, cwd))
     setPath('')
+    setAddError(null)
+  }
+
+  function addExisting(workspacePath: string) {
+    const cwd = normalizeDirectory(workspacePath)
+    if (disabled || draft.projects.some(project => project.cwd === cwd)) return
+    edit(addProject(draft, source, cwd))
     setAddError(null)
   }
 
@@ -472,9 +577,15 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
         </header>
 
         {!snapshot.writable && <p className="craftwise-warning">{t('readOnly')}</p>}
-        {conflict && <p className="craftwise-warning" role="status">{t('conflict')}</p>}
+        {conflict && (
+          <p className="craftwise-warning craftwise-conflict" role="status">
+            {t('conflict')}
+          </p>
+        )}
         <section className="craftwise-group" aria-labelledby="craftwise-global-title">
-          <h3 className="craftwise-group-title" id="craftwise-global-title">{t('globalTitle')}</h3>
+          <h3 className="craftwise-group-title" id="craftwise-global-title">
+            {t('globalTitle')}
+          </h3>
           <p className="craftwise-hint">{t('globalHint')}</p>
           <div className="craftwise-card">
             {domains.map(id => (
@@ -503,32 +614,31 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
         </section>
 
         <section className="craftwise-group" aria-labelledby="craftwise-projects-title">
-          <h3 className="craftwise-group-title" id="craftwise-projects-title">{t('projectsTitle')}</h3>
+          <h3 className="craftwise-group-title" id="craftwise-projects-title">
+            {t('projectsTitle')}
+          </h3>
           <p className="craftwise-hint">{t('projectsHint')}</p>
           {draft.projects.length === 0 && <p className="craftwise-note">{t('noProjects')}</p>}
           <div className="craftwise-projects">
             {draft.projects.map(project => {
-              const lower = !project.added && !hasUserProject(source, project.cwd)
               const allInherit = domains.every(id => project.flags[id] === 'inherit')
-              const removable = project.added || hasUserProject(source, project.cwd)
               return (
                 <div className="craftwise-card" key={project.cwd}>
                   <div className="craftwise-project-head">
                     <div className="craftwise-project-head-text">
                       <div className="craftwise-project-path">{project.cwd}</div>
-                      {lower && <div className="craftwise-project-note">{t('fromLower')}</div>}
-                      {project.added && allInherit && <div className="craftwise-project-note">{t('projectEmptyHint')}</div>}
+                      {project.added && allInherit && (
+                        <div className="craftwise-project-note">{t('projectEmptyHint')}</div>
+                      )}
                     </div>
-                    {removable && (
-                      <button
-                        type="button"
-                        className="craftwise-button craftwise-button-ghost craftwise-button-small"
-                        disabled={disabled}
-                        onClick={() => edit(removeProject(draft, project.cwd))}
-                      >
-                        {t('remove')}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="craftwise-button craftwise-button-ghost craftwise-button-small"
+                      disabled={disabled}
+                      onClick={() => edit(removeProject(draft, project.cwd))}
+                    >
+                      {t('remove')}
+                    </button>
                   </div>
                   <div className="craftwise-flags">
                     {domains.map(id => (
@@ -539,7 +649,9 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
                           aria-label={`${moduleLabel(t, id)} · ${project.cwd}`}
                           disabled={disabled}
                           value={project.flags[id]}
-                          onChange={event => edit(setProjectFlag(draft, project.cwd, id, event.target.value as SwitchState))}
+                          onChange={event =>
+                            edit(setProjectFlag(draft, project.cwd, id, event.target.value as SwitchState))
+                          }
                         >
                           <option value="inherit">{t('inherit')}</option>
                           <option value="on">{t('on')}</option>
@@ -553,6 +665,15 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
             })}
           </div>
           <div className="craftwise-add">
+            {useWorkspaces !== undefined && (
+              <WorkspacePickerSelect
+                t={t}
+                useWorkspaces={useWorkspaces}
+                disabled={disabled}
+                projects={draft.projects.map(project => project.cwd)}
+                onPick={addExisting}
+              />
+            )}
             <input
               className="craftwise-input"
               type="text"
@@ -560,7 +681,10 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
               placeholder={t('pathPlaceholder')}
               value={path}
               disabled={disabled}
-              onChange={event => { setPath(event.target.value); setAddError(null) }}
+              onChange={event => {
+                setPath(event.target.value)
+                setAddError(null)
+              }}
               onKeyDown={event => {
                 if (event.key === 'Enter') {
                   event.preventDefault()
@@ -568,14 +692,27 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
                 }
               }}
             />
-            <button type="button" className="craftwise-button craftwise-button-outline" disabled={disabled} onClick={add}>
+            <button
+              type="button"
+              className="craftwise-button craftwise-button-outline"
+              disabled={disabled}
+              onClick={add}
+            >
               {t('add')}
             </button>
           </div>
-          {addError !== null && <p className="craftwise-alert" role="alert">{addError}</p>}
+          {addError !== null && (
+            <p className="craftwise-alert" role="alert">
+              {addError}
+            </p>
+          )}
         </section>
 
-        {error !== null && <p className="craftwise-alert" role="alert">{error}</p>}
+        {error !== null && (
+          <p className="craftwise-alert" role="alert">
+            {error}
+          </p>
+        )}
         <div className="craftwise-footer">
           <p className="craftwise-status" aria-live="polite">
             {dirty ? t('unsaved') : saved ? t('saved') : ''}
@@ -593,7 +730,9 @@ function CraftwiseSettings({ t, form, mirror }: CraftwiseSettingsProps) {
               type="button"
               className="craftwise-button craftwise-button-primary"
               disabled={disabled || !dirty}
-              onClick={() => { void save() }}
+              onClick={() => {
+                void save()
+              }}
             >
               {saving ? t('saving') : t('save')}
             </button>
@@ -611,16 +750,25 @@ export const inject = ['slots', 'locale', 'configForms']
 export function apply(ctx: ClientContext): void {
   const t = ctx.locale.bind(NS)
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'craftwise: locale')
-  ctx.effect(() => ctx.configForms.whileServed([ENTRY], () => {
-    const form = ctx.configForms.get(ENTRY)
-    const mirror = ctx.configForms.describe()
-    return ctx.slots.inject('settings.section', () => ctx.slots.register({
-      name: 'settings.section',
-      id: 'craftwise',
-      order: 30,
-      label: () => t('title'),
-      locale: NS,
-      inject: () => ({ form, mirror }),
-    }, CraftwiseSettings))
-  }), 'craftwise: settings page')
+  ctx.effect(
+    () =>
+      ctx.configForms.whileServed([ENTRY], () => {
+        const form = ctx.configForms.get(ENTRY)
+        const mirror = ctx.configForms.describe()
+        return ctx.slots.inject('settings.section', () =>
+          ctx.slots.register(
+            {
+              name: 'settings.section',
+              id: 'craftwise',
+              order: 30,
+              label: () => t('title'),
+              locale: NS,
+              inject: () => ({ form, mirror })
+            },
+            CraftwiseSettings
+          )
+        )
+      }),
+    'craftwise: settings page'
+  )
 }

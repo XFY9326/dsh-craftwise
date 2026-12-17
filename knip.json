@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/client/index.tsx", "scripts/*.js", "test/*.test.js"],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.js", "test/**/*.js"],
+  "ignoreDependencies": ["react", "@deepseek-ai/dsh-attachment", "@deepseek-ai/dsh-package-manifest"]
+}

@@ -5,17 +5,13 @@ export type SwitchState = 'inherit' | 'on' | 'off'
 export interface ConfigSnapshot {
   status: 'loading' | 'ready' | 'unavailable'
   value?: unknown
-  base?: unknown
-  user?: unknown
   revision?: number
   writable: boolean
 }
 
-export type SettingsChange =
-  | { op: 'set'; path: string[]; value: boolean }
-  | { op: 'unset'; path: string[] }
+export type SettingsChange = { op: 'set'; path: string[]; value: boolean | StoredProjects }
 
-export interface ProjectDraft {
+interface ProjectDraft {
   cwd: string
   flags: Record<ModuleId, SwitchState>
   added: boolean
@@ -27,14 +23,16 @@ export interface SettingsDraft {
 }
 
 type Layer = Record<string, unknown>
+type StoredFlags = Partial<Record<ModuleId, boolean>>
+type StoredProjects = Record<string, StoredFlags>
 
 function record(value: unknown): Layer {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Layer : {}
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Layer) : {}
 }
 
 function flags(value: unknown): Partial<Record<ModuleId, boolean>> {
   const source = record(value)
-  const result: Partial<Record<ModuleId, boolean>> = {}
+  const result: StoredFlags = {}
   for (const id of domains) {
     const enabled = source[id]
     if (typeof enabled === 'boolean') result[id] = enabled
@@ -51,67 +49,51 @@ function switches(value: unknown): Record<ModuleId, SwitchState> {
   return result
 }
 
-function projectMaps(snapshot: ConfigSnapshot) {
-  const value = record(snapshot.value)
-  const user = record(snapshot.user)
-  const base = record(snapshot.base)
-  return {
-    value: record(value.projects),
-    user: record(user.projects),
-    base: record(base.projects),
-  }
+function globalModules(value: Layer): Record<ModuleId, boolean> {
+  const source = flags(value.modules)
+  return Object.fromEntries(domains.map(id => [id, source[id] ?? true])) as Record<ModuleId, boolean>
 }
 
-/** The value a new draft reads: effective global switches, current-layer project overrides. */
-export function sourceState(snapshot: ConfigSnapshot): SettingsDraft {
-  const value = record(snapshot.value)
-  const globalFlags = flags(value.modules)
-  const modules = Object.fromEntries(domains.map(id => [id, globalFlags[id] ?? true])) as Record<ModuleId, boolean>
-  const maps = projectMaps(snapshot)
-  const paths = new Set<string>()
-  for (const layer of [maps.value, maps.user, maps.base]) {
-    for (const cwd of Object.keys(layer)) {
-      if (Object.values(flags(layer[cwd])).some(enabled => enabled !== undefined)) paths.add(cwd)
-    }
+function storedProjects(value: Layer): StoredProjects {
+  const result: StoredProjects = {}
+  for (const [cwd, raw] of Object.entries(record(value.projects))) {
+    const projectFlags = flags(raw)
+    if (Object.keys(projectFlags).length > 0) result[cwd] = projectFlags
   }
-  const projects = [...paths].sort().map(cwd => ({
-    cwd,
-    flags: switches(maps.user[cwd]),
-    added: false,
-  }))
-  return { modules, projects }
+  return result
+}
+
+/** The value a new draft reads: the plugin's effective configuration. */
+function sourceState(snapshot: ConfigSnapshot): SettingsDraft {
+  const value = record(snapshot.value)
+  const projects = Object.entries(storedProjects(value))
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .map(([cwd, projectFlags]) => ({ cwd, flags: switches(projectFlags), added: false }))
+  return { modules: globalModules(value), projects }
 }
 
 export function createDraft(snapshot: ConfigSnapshot): SettingsDraft {
   const state = sourceState(snapshot)
   return {
     modules: { ...state.modules },
-    projects: state.projects.map(project => ({ ...project, flags: { ...project.flags } })),
+    projects: state.projects.map(project => ({ ...project, flags: { ...project.flags } }))
   }
-}
-
-export function hasUserProject(snapshot: ConfigSnapshot, cwd: string): boolean {
-  const projects = projectMaps(snapshot).user
-  return Object.hasOwn(projects, cwd)
 }
 
 export function addProject(draft: SettingsDraft, snapshot: ConfigSnapshot, cwd: string): SettingsDraft {
   const existing = sourceState(snapshot).projects.find(project => project.cwd === cwd)
   return {
     ...draft,
-    projects: [
-      ...draft.projects,
-      { cwd, flags: existing ? { ...existing.flags } : switches(undefined), added: true },
-    ],
+    projects: [...draft.projects, { cwd, flags: existing ? { ...existing.flags } : switches(undefined), added: true }]
   }
 }
 
 export function setProjectFlag(draft: SettingsDraft, cwd: string, id: ModuleId, state: SwitchState): SettingsDraft {
   return {
     ...draft,
-    projects: draft.projects.map(project => project.cwd === cwd
-      ? { ...project, flags: { ...project.flags, [id]: state } }
-      : project),
+    projects: draft.projects.map(project =>
+      project.cwd === cwd ? { ...project, flags: { ...project.flags, [id]: state } } : project
+    )
   }
 }
 
@@ -123,37 +105,42 @@ export function setGlobalFlag(draft: SettingsDraft, id: ModuleId, enabled: boole
   return { ...draft, modules: { ...draft.modules, [id]: enabled } }
 }
 
-/** Write only what changed; inherited project entries and untouched layers are never restated. */
+/**
+ * Write only effective changes. Project flags are one map in the Host's
+ * current layer, so its replacement carries every remaining explicit flag;
+ * `unset` is avoided because the Host resolves it against the lower layer.
+ */
 export function buildChanges(draft: SettingsDraft, snapshot: ConfigSnapshot): SettingsChange[] {
-  const initial = sourceState(snapshot)
-  const maps = projectMaps(snapshot)
+  const value = record(snapshot.value)
+  const initialModules = globalModules(value)
+  const initialProjects = storedProjects(value)
   const changes: SettingsChange[] = []
   for (const id of domains) {
-    if (draft.modules[id] !== initial.modules[id]) {
+    if (draft.modules[id] !== initialModules[id]) {
       changes.push({ op: 'set', path: ['modules', id], value: draft.modules[id] })
     }
   }
-  const current = new Map(draft.projects.map(project => [project.cwd, project]))
+  const projects: StoredProjects = {}
   for (const project of draft.projects) {
-    const before = switches(maps.user[project.cwd])
-    const allInherit = domains.every(id => project.flags[id] === 'inherit')
-    if (allInherit && hasUserProject(snapshot, project.cwd)) {
-      changes.push({ op: 'unset', path: ['projects', project.cwd] })
-      continue
-    }
+    const stored: StoredFlags = {}
     for (const id of domains) {
-      if (project.flags[id] === before[id]) continue
-      if (project.flags[id] === 'inherit') {
-        changes.push({ op: 'unset', path: ['projects', project.cwd, id] })
-      } else {
-        changes.push({ op: 'set', path: ['projects', project.cwd, id], value: project.flags[id] === 'on' })
-      }
+      if (project.flags[id] === 'on') stored[id] = true
+      else if (project.flags[id] === 'off') stored[id] = false
     }
+    if (Object.keys(stored).length > 0) projects[project.cwd] = stored
   }
-  for (const project of initial.projects) {
-    if (!current.has(project.cwd) && hasUserProject(snapshot, project.cwd)) {
-      changes.push({ op: 'unset', path: ['projects', project.cwd] })
-    }
-  }
+  if (!sameProjects(projects, initialProjects)) changes.push({ op: 'set', path: ['projects'], value: projects })
   return changes
+}
+
+function sameProjects(left: StoredProjects, right: StoredProjects): boolean {
+  const keys = Object.keys(left)
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every(cwd => Object.hasOwn(right, cwd) && sameFlags(left[cwd], right[cwd]))
+  )
+}
+
+function sameFlags(left: StoredFlags, right: StoredFlags): boolean {
+  return domains.every(id => left[id] === right[id])
 }

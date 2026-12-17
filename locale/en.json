@@ -1,1 +1,6 @@
-{"meta":{"title":"Craftwise","description":"Adds engineering principles and on-demand local skills. Configure modules globally or by local working directory. No automatic quality gates."}}
+{
+  "meta": {
+    "title": "Craftwise",
+    "description": "Adds engineering principles and on-demand local skills. Configure modules globally or by local working directory. No automatic quality gates."
+  }
+}
