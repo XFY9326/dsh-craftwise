@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { summarize } from '../scripts/measure.js'
+import { spawnSync } from 'node:child_process'
+import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { zstdCompressSync } from 'node:zlib'
 
 const event = (type, data = {}) => ({type, data})
 const source = {kind:'model', provider:'fixture-provider', model:'fixture-model'}
@@ -127,6 +133,35 @@ test('impossible usage and unsafe sums are not reported as exact measurements', 
   const negative = summarize(withUsage(usage => ({...usage, outputTokens:-1})))
   assert.equal(negative.firstPrompt, null)
   assert.equal(negative.output, null)
+  const contradictory = summarize(withUsage(() => ({
+    inputTokens:10, cacheReadTokens:0, cacheWriteTokens:0, outputTokens:5, totalTokens:99,
+  })))
+  assert.equal(contradictory.total, null)
+  assert.equal(contradictory.firstPrompt, null)
   const overflow = summarize(withUsage(() => ({inputTokens:Number.MAX_SAFE_INTEGER})))
   assert.equal(overflow.input, null)
+})
+
+test('CLI reports selected compressed samples and fails visibly without exposing malformed JSON', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'craftwise-measure-'))
+  t.after(() => rm(dir, {recursive:true, force:true}))
+  const good = join(dir, 'valid.zstd')
+  const bad = join(dir, 'invalid.zstd')
+  await writeFile(good, zstdCompressSync(Buffer.from(sample.map(e => JSON.stringify(e)).join('\n'))))
+  await writeFile(bad, zstdCompressSync(Buffer.from('{"private-message":')))
+  const script = fileURLToPath(new URL('../scripts/measure.js', import.meta.url))
+  const result = spawnSync(process.execPath, [script, bad, good], {encoding:'utf8'})
+  assert.ifError(result.error)
+  assert.equal(result.status, 1)
+  const lines = result.stdout.trim().split('\n')
+  assert.equal(lines.length, 1)
+  const report = JSON.parse(lines[0])
+  assert.equal(report.total, 87)
+  assert.equal(report.model, 'fixture-model')
+  assert.match(result.stderr, /Sample 1:.*JSON/i)
+  assert.ok(!(result.stdout + result.stderr).includes('private'))
+  const valid = spawnSync(process.execPath, [script, good], {encoding:'utf8'})
+  assert.ifError(valid.error)
+  assert.equal(valid.status, 0)
+  assert.equal(JSON.parse(valid.stdout).total, 87)
 })
