@@ -28,12 +28,12 @@
 
 ## 动态实现知识与离线
 
-官方组件 SKILL、API、类型、框架生命周期、版本差异和工具参数按实际安装或评估的目标版本查询。已有相关技术栈时可选 [Ant Design Skills](https://github.com/ant-design/antd-skill)、[Ant Design CLI](https://github.com/ant-design/ant-design-cli)、[Ant Design Pro](https://github.com/ant-design/ant-design-pro)、[Nuxt UI 官方文档](https://ui.nuxt.com/) 或实际框架官方入口。先核对锁文件、源码与已安装工具；不把官方主版本示例当成所有版本都支持的能力，不执行外部未知脚本。
+本地方法足以指导选型与工程实现。具体组件 API、框架生命周期、版本差异和工具参数按真实目标版本用已装源码、类型、文档或实验核对。以下动态资料链接仅供可选补证，不是使用本技能的前提。已有相关技术栈时可选 [Ant Design Skills](https://github.com/ant-design/antd-skill)、[Ant Design CLI](https://github.com/ant-design/ant-design-cli)、[Ant Design Pro](https://github.com/ant-design/ant-design-pro)、[Nuxt UI 官方文档](https://ui.nuxt.com/) 或实际框架官方入口。先核对锁文件、源码与已安装工具；不把官方主版本示例当成所有版本都支持的能力，不执行外部未知脚本。
 
 离线使用已安装组件源码、类型、本地文档、内网镜像及 Craftwise 本地工程知识。若无法核实某项能力，明确缺口并停止无效联网重试。确有离线或网络限制时检查远程字体、媒体、图标、CDN、鉴权与构建下载等依赖。不自动引入在线服务或全局工具。
 
 ## 真实运行证据
 
-优先已有的 [Playwright CLI](https://github.com/microsoft/playwright-cli)、Playwright Test、[agent-browser](https://github.com/vercel-labs/agent-browser) 或平台原生测试工具；Web 可按需使用 [Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) 的当前规则作补查，稳定行为原则已内置。Web 可访问性依 [WCAG](https://www.w3.org/TR/WCAG22/) 及适用版本、等级和例外核对；可选 axe-core、Storybook、Lint 和性能工具。工具、规则和文档会更新，核对目标版本和许可，不自动安装或运行外部代码。
+优先已有的 [Playwright CLI](https://github.com/microsoft/playwright-cli)、Playwright Test、[agent-browser](https://github.com/vercel-labs/agent-browser) 或平台原生测试工具；网络可用且确有补查需要时，Web 可选 [Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) 的当前规则作补查，稳定行为原则已内置。Web 可访问性依 [WCAG](https://www.w3.org/TR/WCAG22/) 及适用版本、等级和例外核对；可选 axe-core、Storybook、Lint 和性能工具。工具、规则和文档会更新，核对目标版本和许可，不自动安装或运行外部代码。
 
 实际验证使用隔离或获授权的数据，定位真实入口并完成受影响操作，核对持久状态、控制台、运行异常及相关截图；页面变化后刷新语义快照引用。静态预览、替代 API 和真实环境各能证明不同层面，明确证据边界。不为重复验收启动多套浏览器或全量 E2E。设计评审可复用同一实际截图和操作证据，工程结论不可冒充视觉判断。
