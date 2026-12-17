@@ -45,11 +45,32 @@ jobs:
           else
             # Stage all directly declared DSH packages at the same release.
             # Keep the canonical rc.2 lockfile unchanged.
-            node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of Object.keys(p.devDependencies)) if (k.startsWith("@deepseek-ai/dsh-")) p.devDependencies[k] = process.env.DSH_VERSION; p.devDependencies["@deepseek-ai/cordis"] = process.env.CORDIS_VERSION; p.dependencies["@deepseek-ai/schemastery"] = process.env.SCHEMASTERY_VERSION; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n")'
+            node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          for (const key of Object.keys(p.devDependencies)) {
+            if (key.startsWith('@deepseek-ai/dsh-')) p.devDependencies[key] = process.env.DSH_VERSION
+          }
+          p.devDependencies['@deepseek-ai/cordis'] = process.env.CORDIS_VERSION
+          p.dependencies['@deepseek-ai/schemastery'] = process.env.SCHEMASTERY_VERSION
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n')
+          JS
             npm install --package-lock=false
             git restore -- package.json
           fi
-          node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of Object.keys(p.devDependencies)) if (k.startsWith("@deepseek-ai/dsh-") || k === "@deepseek-ai/cordis") { const installed = JSON.parse(fs.readFileSync("node_modules/" + k + "/package.json", "utf8")).version; const expected = k === "@deepseek-ai/cordis" ? process.env.CORDIS_VERSION : process.env.DSH_VERSION; if (installed !== expected) throw Error(k + ": " + installed); } const schema = JSON.parse(fs.readFileSync("node_modules/@deepseek-ai/schemastery/package.json", "utf8")).version; if (schema !== process.env.SCHEMASTERY_VERSION) throw Error("schemastery: " + schema);'
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          const expected = Object.fromEntries(Object.keys(p.devDependencies)
+            .filter(key => key.startsWith('@deepseek-ai/dsh-'))
+            .map(key => [key, process.env.DSH_VERSION]))
+          expected['@deepseek-ai/cordis'] = process.env.CORDIS_VERSION
+          expected['@deepseek-ai/schemastery'] = process.env.SCHEMASTERY_VERSION
+          for (const [key, version] of Object.entries(expected)) {
+            const installed = JSON.parse(fs.readFileSync('node_modules/' + key + '/package.json', 'utf8')).version
+            if (installed !== version) throw Error(key + ': expected ' + version + ', got ' + installed)
+          }
+          JS
       - name: Compile and test without external network
         # Install dependencies above; reuse the normal check entry in a fresh
         # network namespace. The actual build/tests run as the runner user.

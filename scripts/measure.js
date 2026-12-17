@@ -103,9 +103,9 @@ export function summarize([header, ...events]) {
     if (!count(value)) return null
     if (key === 'reasoningTokens' && count(usage.outputTokens) && value > usage.outputTokens) return null
     if (key === 'totalTokens') {
-      const known = ['inputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'outputTokens']
-        .map(k => usage[k]).filter(count).reduce((a, b) => a + b, 0)
-      if (!count(known) || value < known) return null
+      const parts = ['inputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'outputTokens'].map(k => usage[k])
+      const known = parts.filter(count).reduce((a, b) => a + b, 0)
+      if (!count(known) || value < known || (parts.every(count) && value !== known)) return null
     }
     return value
   }
