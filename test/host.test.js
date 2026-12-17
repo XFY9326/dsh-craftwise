@@ -60,6 +60,27 @@ test('project overrides inherit by directory, not scope history; reload invalida
   assert.ok(await ctx.skills.get('craftwise-frontend',{scope:child,cwd:a}))
 })
 
+test('design and frontend are independently discoverable and loadable', async () => {
+  const ctx = await host()
+  const a = resolve('design-only'), b = resolve('implementation-only')
+  await ctx.plugin(plugin, {
+    modules: {design:false},
+    projects: {[a]:{design:true, frontend:false}, [b]:{frontend:true}},
+  })
+  for (const [cwd, design, frontend] of [
+    [a,true,false], [resolve(a,'nested'),true,false], [b,false,true],
+    [undefined,false,true], [a,true,false],
+  ]) {
+    const options = {cwd}
+    const list = await ctx.skills.list(options)
+    for (const [key, expected] of [['design',design], ['frontend',frontend]]) {
+      const name = `craftwise-${key}`
+      assert.equal(list.some(skill => skill.name === name), expected)
+      assert.equal(Boolean(await ctx.skills.get(name, options)), expected)
+    }
+  }
+})
+
 test('disabling every module preserves Core and does not remove unrelated providers', async () => {
   const ctx = await host()
   const modules = Object.fromEntries((await readdir('skills')).map(dir => [dir.slice('craftwise-'.length), false]))
