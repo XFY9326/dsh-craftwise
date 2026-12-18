@@ -153,7 +153,7 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 | `npm test`             | 测试已有编译产物；修改 TypeScript 后应先构建           |
 | `npm pack`             | 构建并生成发行包                                       |
 
-[CI](https://github.com/XFY9326/dsh-craftwise/actions/workflows/ci.yml) 按实际宿主版本矩阵准备同版本 DSH 依赖后隔离网络执行格式、Lint、编译、测试、knip 与服务集成测试，检查模块配置继承、独立启停、原生提供方优先级、参考文档在 `SKILL.md` 中的直接链接、资源读取及发行包内容；复用构建产物并在解包目录中运行宿主与静态资源套件。Core 与目录长度仅作诊断，不把提示词字面匹配当成 Agent 行为测试。设置页属于 DSH Web 客户端，需在目标 DSH 版本的实际页面复验；上述自动检查不覆盖浏览器交互。
+[CI](https://github.com/XFY9326/dsh-craftwise/actions/workflows/ci.yml) 在锁文件基线执行完整 `npm run check`（含格式、Lint、knip），其余版本执行 `npm run check:compat`。每组安装后核对宿主依赖版本，断网编译并运行全部测试，检查模块配置继承、独立启停、原生提供方优先级、参考文档在 `SKILL.md` 中的直接链接、资源读取及发行包内容；复用构建产物并在解包目录中运行宿主与静态资源套件。Core 与目录长度仅作诊断，不把提示词字面匹配当成 Agent 行为测试。设置页属于 DSH Web 客户端，需在目标 DSH 版本的实际页面复验；上述自动检查不覆盖浏览器交互。
 
 上述测试验证插件集成及发行资源，不代表完整 DSH 宿主离线安装、标准与 PTC 模式的真实会话行为或 AI 工程质量改善已完成实测。行为验收方案见 [test/evaluation.md](https://github.com/XFY9326/dsh-craftwise/blob/main/test/evaluation.md)。
 

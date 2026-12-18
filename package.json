@@ -47,7 +47,8 @@
     "knip": "knip",
     "build": "tsc && tsc -p tsconfig.client.json && node scripts/build-client.js",
     "test": "node --test test/*.test.js",
-    "check": "npm run format:check && npm run lint && npm run build && npm test && npm run knip",
+    "check:compat": "npm run build && npm test",
+    "check": "npm run format:check && npm run lint && npm run check:compat && npm run knip",
     "prepack": "npm run build"
   },
   "dependencies": {
