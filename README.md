@@ -35,7 +35,7 @@ npm run check
 
 在 DSH **插件 → 添加插件** 中选择已构建的项目绝对目录，启用插件并开启新会话。目录安装依赖该目录持续存在；更新源码后重新构建、重新加载。
 
-已有构建完成的发行包无需再次编译；按宿主支持的插件安装方式使用，所需运行依赖仍须可用。启停、移除与配置均由 DSH 管理，作用于当前配置档，不限于单一对话。
+已有构建完成的发行包无需再次编译；按宿主支持的插件安装方式使用，所需运行依赖仍须可用。发行包同时发布到 [GitHub Releases](https://github.com/XFY9326/dsh-craftwise/releases) 与 GitHub Packages（npm 包 `@xfy9326/dsh-craftwise`）；从 GitHub Packages 安装前需配置该作用域的认证。启停、移除与配置均由 DSH 管理，作用于当前配置档，不限于单一对话。
 
 ### 日常使用
 
@@ -156,6 +156,8 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 | `npm pack`             | 构建并生成发行包                                       |
 
 [CI](https://github.com/XFY9326/dsh-craftwise/actions/workflows/ci.yml) 在锁文件基线执行完整 `npm run check`（含格式、Lint、knip），其余版本执行 `npm run check:compat`。每组安装后核对宿主依赖版本，断网编译并运行全部测试，检查模块配置继承、独立启停、原生提供方优先级、参考文档在 `SKILL.md` 中的直接链接、资源读取及发行包内容；复用构建产物并在解包目录中运行宿主与静态资源套件。Core 与目录长度仅作诊断，不把提示词字面匹配当成 Agent 行为测试。设置页属于 DSH Web 客户端，需在目标 DSH 版本的实际页面复验；上述自动检查不覆盖浏览器交互。
+
+推送 `v*` 标签时，CI 全部通过后才执行发布：标签必须等于 `v` 加 `package.json` 的 `version`，否则失败且不发布；对应版本或 Release 已存在时跳过该发布步骤，其余分支推送、PR 和手动触发只执行 CI 与测试。发布使用 `npm pack` 生成的发行包，同时创建 GitHub Release 并发布到 GitHub Packages。
 
 上述测试验证插件集成及发行资源，不代表完整 DSH 宿主离线安装、标准与 PTC 模式的真实会话行为或 AI 工程质量改善已完成实测。行为验收方案见 [test/evaluation.md](https://github.com/XFY9326/dsh-craftwise/blob/main/test/evaluation.md)。
 

@@ -15,7 +15,7 @@ test('client bundle registers one lazy web plugin with React from the host', asy
       }
     }
   })
-  assert.equal(registration?.id, 'dsh-craftwise')
+  assert.equal(registration?.id, '@xfy9326/dsh-craftwise')
   assert.equal(typeof registration.factory, 'function')
   const requested = []
   const react = {

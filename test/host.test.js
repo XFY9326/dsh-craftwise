@@ -8,7 +8,7 @@ import { bindScopeParent } from '@deepseek-ai/dsh-scope'
 import { SessionDataService } from '@deepseek-ai/dsh-session-data'
 import Projections from '@deepseek-ai/dsh-session-projection'
 import Prompt from '@deepseek-ai/dsh-system-prompt'
-import * as plugin from 'dsh-craftwise'
+import * as plugin from '@xfy9326/dsh-craftwise'
 
 async function host() {
   const ctx = new Context()

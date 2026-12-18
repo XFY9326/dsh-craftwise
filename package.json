@@ -1,5 +1,5 @@
 {
-  "name": "dsh-craftwise",
+  "name": "@xfy9326/dsh-craftwise",
   "version": "0.2.0",
   "description": "Craftwise — AI-native Software Engineering Toolkit",
   "repository": {
@@ -16,6 +16,9 @@
     "./client": "./dist/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "files": [
     "dist",

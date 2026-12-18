@@ -1,4 +1,4 @@
 - insert:
     - id: dsh-craftwise
-      name: dsh-craftwise
+      name: '@xfy9326/dsh-craftwise'
       config: {}
