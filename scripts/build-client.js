@@ -16,6 +16,7 @@ const result = await build({
   target: 'es2022',
   charset: 'utf8',
   external: ['react'],
+  loader: { '.svg': 'dataurl' },
   jsx: 'transform',
   jsxFactory: 'React.createElement',
   jsxFragment: 'React.Fragment',

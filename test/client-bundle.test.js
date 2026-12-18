@@ -45,12 +45,13 @@ test('settings page registers its section with the form and mirror', async () =>
       }
     }
   })
-  const react = { createElement() {}, useState() {}, useEffect() {} }
+  const react = { createElement: (type, props) => ({ type, props }), useState() {}, useEffect() {} }
   const plugin = registration.factory(id => {
     if (id === 'react') return react
     throw new Error(`Unexpected browser module: ${id}`)
   })
-  let registered
+  const entries = new Map()
+  const disposers = []
   const form = { mutate: async () => true }
   const mirror = {
     getSnapshot: () => ({ status: 'idle', error: null }),
@@ -67,15 +68,16 @@ test('settings page registers its section with the form and mirror', async () =>
     slots: {
       inject: (_name, callback) => callback(),
       register: (options, component) => {
-        registered = { options, component }
-        return () => {}
+        entries.set(options.name, { options, component })
+        return () => entries.delete(options.name)
       }
     },
     effect: dispose => {
-      dispose()
+      disposers.push(dispose())
     }
   }
   plugin.apply(ctx)
+  const registered = entries.get('settings.section')
   assert.equal(typeof registered.component, 'function')
   assert.equal(registered.options.name, 'settings.section')
   assert.equal(registered.options.id, 'craftwise')
@@ -84,4 +86,14 @@ test('settings page registers its section with the form and mirror', async () =>
   assert.equal(props.form, form)
   assert.equal(props.mirror, mirror)
   assert.deepEqual(Object.keys(props).sort(), ['form', 'mirror'])
+  const icon = entries.get('settings.section.icon')
+  assert.equal(icon.options.id, registered.options.id)
+  const image = icon.component({ size: 16, active: false })
+  assert.equal(image.props.width, 16)
+  assert.equal(image.props.height, 16)
+  assert.equal(image.type, 'img')
+  assert.equal(image.props.alt, '')
+  assert.match(image.props.src, /^data:image\/svg\+xml[,;]/)
+  disposers.at(-1)()
+  assert.equal(entries.size, 0)
 })

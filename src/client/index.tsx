@@ -1,6 +1,7 @@
 /** Craftwise settings: global skill switches and explicit project overrides. */
 
 import type * as ReactModule from 'react'
+import icon from '../../icon.svg'
 import { domains, type ModuleId } from '../modules'
 import { parseProjectDirectory, normalizeDirectory } from '../paths'
 import { addProject, buildChanges, createDraft, removeProject, setGlobalFlag, setProjectFlag } from '../settings-model'
@@ -13,6 +14,11 @@ const React = require('react') as typeof ReactModule
 
 const NS = 'craftwise.settings'
 const ENTRY = 'dsh-craftwise'
+const SECTION = 'craftwise'
+
+function CraftwiseIcon({ size }: { size: number }) {
+  return <img src={icon} width={size} height={size} alt="" aria-hidden="true" />
+}
 
 interface ConfigForm {
   mutate(ops: readonly SettingsChange[], expectedRevision?: number): Promise<boolean>
@@ -755,11 +761,11 @@ export function apply(ctx: ClientContext): void {
       ctx.configForms.whileServed([ENTRY], () => {
         const form = ctx.configForms.get(ENTRY)
         const mirror = ctx.configForms.describe()
-        return ctx.slots.inject('settings.section', () =>
+        const disposeSection = ctx.slots.inject('settings.section', () =>
           ctx.slots.register(
             {
               name: 'settings.section',
-              id: 'craftwise',
+              id: SECTION,
               order: 30,
               label: () => t('title'),
               locale: NS,
@@ -768,6 +774,13 @@ export function apply(ctx: ClientContext): void {
             CraftwiseSettings
           )
         )
+        const disposeIcon = ctx.slots.inject('settings.section.icon', () =>
+          ctx.slots.register({ name: 'settings.section.icon', id: SECTION }, CraftwiseIcon)
+        )
+        return () => {
+          disposeIcon()
+          disposeSection()
+        }
       }),
     'craftwise: settings page'
   )
