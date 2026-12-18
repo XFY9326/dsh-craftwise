@@ -1,6 +1,6 @@
 # Craftwise · dsh-craftwise
 
-<img src="icon.svg" width="80" height="80" alt="Craftwise Logo" />
+<img src="https://raw.githubusercontent.com/XFY9326/dsh-craftwise/main/icon.svg" width="80" height="80" alt="Craftwise Logo" />
 
 **Think deeper. Build better. Evolve wisely.**  
 深度思考，精良构建，智慧演进。
