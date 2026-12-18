@@ -29,6 +29,10 @@ jobs:
             cordis: 4.2.1
             cordis_plugin_loader: 1.2.1
             schemastery: 3.20.1
+          - dsh: 0.3.0-rc.4
+            cordis: 4.2.1
+            cordis_plugin_loader: 1.2.1
+            schemastery: 3.20.1
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
