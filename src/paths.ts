@@ -11,6 +11,11 @@ export function isAbsoluteDirectory(path: string): boolean {
   return path.startsWith('/') || windowsDrive.test(path) || windowsUnc.test(path)
 }
 
+// Whitespace can be part of the final component of a local directory.
+export function parseProjectDirectory(input: string): string | undefined {
+  return isAbsoluteDirectory(input) ? normalizeDirectory(input) : undefined
+}
+
 /** Lexically normalize an absolute path so obvious duplicates compare equal. */
 export function normalizeDirectory(path: string): string {
   if (windowsDrive.test(path)) return normalizeDrive(path)

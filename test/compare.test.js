@@ -174,6 +174,22 @@ test('repeated successful skill loads are counted without treating failed or unk
   })
   assert.equal(report.baseline.repeatedSkillLoads, 0)
   assert.equal(report.candidate.repeatedSkillLoads, 1)
+  assert.equal(report.candidate.skillCalls, 4)
+  assert.equal(report.candidate.successfulSkillLoads, 2)
+  assert.equal(report.rows[0].candidate.firstSkillStep, 1)
   assert.equal(report.rows[0].candidate.failures, 1)
   assert.equal(report.rows[0].candidate.unknownResults, 1)
+})
+
+test('duplicate Craftwise entries are ambiguous even if the array length changes', () => {
+  const run = fixture()
+  run.mode = 'module'
+  const load = id => snapshot(id, true, Array(id === 'a' ? 1 : 2).fill('craftwise-quality'))
+  assert.equal(exposure(load('b')).skills, null)
+  assert.throws(() => compare(run, load), /different skill catalogs/)
+})
+
+test('routing probes and the original bank can be frozen together without collisions', () => {
+  const probes = JSON.parse(readFileSync(new URL('./evaluation/routing.json', import.meta.url), 'utf8'))
+  assert.equal(plan([...cases, ...probes]).pairs.length, cases.length + probes.length)
 })

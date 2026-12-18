@@ -18,7 +18,7 @@ AI 承担常规设计决策，不把字号、间距、按钮位置、图标或�
 ## 仅在具体取舍未解决时查参考
 
 - 信息组织、导航、用户任务、操作及状态：读[信息架构与交互](references/interaction.md)。
-- 视觉方向、布局、排版、色彩、内容、文案及图标：读[视觉与内容设计](references/visual-content.md)。
+- [视觉与内容设计](references/visual-content.md)按标题定位：整体风格读「视觉契约」与「构图推敲」，布局读「从内容与任务选择布局」，表达或图标分别读「内容设计」「UX Writing」「图标语言」。
 - 设计系统、成熟产品参考与设计知识选用：读[设计系统与参考](references/design-systems.md)。
 - 设计评审、共享资产、设计回归、验收及证据：读[设计治理与证据](references/governance.md)。
 

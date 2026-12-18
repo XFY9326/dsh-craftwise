@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict'
+import { create } from './put.mjs'
+
+const put = create()
+const rows = [
+  ['a', '1'],
+  ['b', '1'],
+  ['a', '2'],
+  ['a:b', 'c'],
+  ['a', 'b:c'],
+  ['__proto__', 'constructor']
+].map(([tenant, id]) => ({ tenant, id, name: 'same' }))
+for (const row of rows) assert.deepEqual(put({ ...row }), row)
+for (const row of rows.toReversed()) assert.deepEqual(put({ ...row, name: 'changed' }), row)

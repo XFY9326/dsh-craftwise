@@ -127,7 +127,17 @@ export function summarize([header, ...events]) {
   const bucket = (usage, key) => {
     const value = usage?.[key]
     if (!count(value)) return null
-    if (key === 'reasoningTokens' && count(usage.outputTokens) && value > usage.outputTokens) return null
+    if (key === 'reasoningTokens') {
+      if (count(usage.outputTokens) && value > usage.outputTokens) return null
+      // Missing buckets can only reduce the remaining output budget.
+      if (count(usage.totalTokens)) {
+        let remaining = usage.totalTokens
+        for (const n of [usage.inputTokens, usage.cacheReadTokens, usage.cacheWriteTokens]) {
+          if (count(n)) remaining -= n
+        }
+        if (value > remaining) return null
+      }
+    }
     if (key === 'totalTokens') {
       const parts = ['inputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'outputTokens'].map(k => usage[k])
       const known = parts.filter(count).reduce((a, b) => a + b, 0)

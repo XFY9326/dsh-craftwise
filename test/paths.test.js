@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isAbsoluteDirectory, normalizeDirectory } from '../dist/paths.js'
+import { isAbsoluteDirectory, normalizeDirectory, parseProjectDirectory } from '../dist/paths.js'
 
 test('absolute directory detection accepts local POSIX and Windows forms only', () => {
   for (const path of ['/work/a', 'C:\\work\\a', 'C:/work/a', '\\\\server\\share\\a']) {
@@ -25,4 +25,10 @@ test('directory normalization gives equivalent forms one comparison key', () => 
   ]
   for (const [input, expected] of cases) assert.equal(normalizeDirectory(input), expected, input)
   assert.equal(normalizeDirectory('/work/a'), normalizeDirectory('/work/a/'))
+})
+
+test('manual entry preserves directory identity just like workspace selection', () => {
+  assert.equal(parseProjectDirectory(' /work/app'), undefined)
+  assert.equal(parseProjectDirectory('/work/./app '), '/work/app ')
+  assert.notEqual(parseProjectDirectory('/work/app '), parseProjectDirectory('/work/app'))
 })

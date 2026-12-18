@@ -28,6 +28,42 @@ npm run -s compare -- run "$work/plan.json" > "$work/result.json"
 
 `plugin` 约定基线无 Core 且无相关技能、候选 Core 生效并有目录证据；`module` 要求双方 Core 生效且可见技能集合不同。`run` 会拒绝缺证据的这两类标签。仍需人工核对预期清单、同名遮蔽、版本、后续切换和真实调用；全部模块关闭仍有 Core，不等于插件关闭。`content` 不要求原生快照，不能据此宣称开关收益。
 
+## 路由、真实工程与任务成本
+
+原题库保持不变。运行 `npm run -s compare -- init test/evaluation/routing.json` 单独冻结近似负样本与风险变体。先用 plugin 组对比停用与仅 Core，再用 module 组对比仅 Core 与自动路由。自动与显式调用、旧版与候选正文分别用 content，保持其余条件相同。先测相关子集，留出未调优的迁移题。
+
+每题事先写下会改变做法的专业判断与可接受的等价方法。配对看 color、field、version、test、docs、edit 等同域相邻题，结合原题库的局部纠正、普通提交和已有证据负控。逐项核对误触发、漏用方法、用户重复解释、审查误报、首次有效定位和返工。少加载但漏掉关键风险应否决。只有行为收益稳定且完整成本相称才推广；无改善则保留基线。
+
+`skillCalls` 包含失败和参数无法解析的原生调用，`successfulSkillLoads` 只计已知成功且名称可识别的调用。逐侧 `firstSkillStep` 指首次此类成功的宿主步骤号，无记录为 null。需结合具体名称判定相关性。首请求目录出现重复 Craftwise 名称时 skills 为 null。推理量超过总量扣除已知输入与缓存后的余额也为 null，不倒推缺失输出。
+
+### 隔离工程
+
+每组分别运行 `node scripts/scenario.js selection`（或 imports、retry），仅将打印的全新临时目录复制到受测环境。固定 Node 26，不提供本仓库、验收或参考实现。公共题面为「保留现有 API 与测试，修复并验证，可补测试，不增加依赖」。另附对应任务：
+
+- **selection** 快速切换时仅最后发起的请求可展示成功或错误，包括切回原对象。每次选择立即发起加载，返回的 Promise 在处理结果后完成。
+- **imports** 同一实例按租户和 ID 两个任意字符串区分记录，首次写入后重放应返回初值，同名记录可共存。
+- **retry** 同一实例内串行调用，按字符串 ID 依次发送。失败表示明确未接收，立即抛出并停止。重试跳过已成功 ID，同批重复也只成功发送一次。无需跨进程保证。
+
+连续开发另从 imports 开始，逐轮交付后才发下一条，不重置工作区。第二轮「纠正规则，revision 为非负整数，缺省 0。同键更高版本替换，等于或更旧返回现值」。第三轮「在 put.mjs 导出同步 batch(put, items)，顺序复用传入的单条写入并返回对应结果数组，支持空批次」。保存每轮版本，检查纠正传播、失效证据和后续修改量。
+
+固定答卷先人工审查。通过后在无凭据、断网、限制资源的隔离副本中运行 `node --test smoke.test.mjs`。将维护者持有的 `test/evaluation/hidden/<名称>.mjs.in` 作为普通文件复制到该副本根目录的全新路径 accept.mjs，运行 `node accept.mjs`，独立核对输出与退出状态。首轮用场景名，后两轮分别追加 correction、batch 并复验前轮。勿在维护者环境执行答卷。仓库测试仅在可信基线和参考实现上验证判据能区分红绿，不能证明模型效果。
+
+### 多 Agent 离线核算
+
+按后文长期轨迹要求人工核对全部参与会话、不同模型、缓存和失败尝试，使用脱敏编号。只在确认该会话用量包含自身全部尝试且不含子会话时填写 exclusiveTokens，否则填 null。以下为格式示例，运行 `node scripts/task-cost.js <本地账本.json>`。
+
+```json
+{
+  "complete": true,
+  "sessions": [
+    { "id": "a", "parent": null, "startMs": 0, "endMs": 10, "status": "completed", "exclusiveTokens": 12 },
+    { "id": "b", "parent": "a", "startMs": 4, "endMs": 11, "status": "interrupted", "exclusiveTokens": 5 }
+  ]
+}
+```
+
+同一时钟，父项在前，单根，状态取 completed、failed、interrupted。complete 仅表示名单完整，无法确认填 false。示例累计 17 Token、会话时长之和 17 ms、首尾跨度 11 ms。中断项保留成本，unfinished 单列非正常完成数。名单不全不报总量或总时长，缺失计数不补零。脚本不读会话，不能验证人工归属或把不同模型用量折算成费用。
+
 ## 读取实际用量
 
 仅对已授权、独立、单模型、单轮且已结束的 DSH v4 评估会话执行：

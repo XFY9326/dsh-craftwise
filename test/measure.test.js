@@ -188,6 +188,16 @@ test('impossible usage and unsafe sums are not reported as exact measurements', 
   )
   assert.equal(contradictory.total, null)
   assert.equal(contradictory.firstPrompt, null)
+  for (const [reasoningTokens, expected] of [
+    [8, null],
+    [3, 6],
+    [2, 4]
+  ]) {
+    const stats = summarize(withUsage(() => ({ inputTokens: 5, cacheReadTokens: 2, totalTokens: 10, reasoningTokens })))
+    assert.equal(stats.reasoning, expected)
+    assert.equal(stats.output, null)
+  }
+  assert.equal(summarize(withUsage(() => ({ reasoningTokens: 4 }))).reasoning, 8)
   const overflow = summarize(withUsage(() => ({ inputTokens: Number.MAX_SAFE_INTEGER })))
   assert.equal(overflow.input, null)
 })

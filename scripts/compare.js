@@ -67,10 +67,12 @@ export function exposure(events) {
       core = true
   }
   if (catalog?.form === 'catalog' && Array.isArray(catalog.entries) && catalog.entries.every(s => nonempty(s?.name))) {
-    skills = catalog.entries
+    const names = catalog.entries
       .map(s => s.name)
       .filter(name => /^craftwise-[a-z0-9-]+$/.test(name))
       .sort()
+    // Duplicate names cannot establish which provider was visible.
+    if (new Set(names).size === names.length) skills = names
   }
   return { core, skills }
 }
@@ -91,6 +93,10 @@ function measure(events, seen) {
     exposure: exposure(events),
     durationMs: count(start) && count(end) && end >= start ? end - start : null,
     tools: calls.length,
+    skillCalls: calls.filter(c => c.tool === 'skill').length,
+    successfulSkillLoads: successfulSkills.length,
+    // A failed call and a later successful call are different routing signals.
+    firstSkillStep: calls.find(c => c.skill && c.failed === false)?.step ?? null,
     failures: calls.filter(c => c.failed === true).length,
     unknownResults: calls.filter(c => c.failed === null).length,
     repeatedSkillLoads: successfulSkills.length - new Set(successfulSkills).size,
@@ -110,6 +116,8 @@ function totals(rows) {
     'durationMs',
     'steps',
     'tools',
+    'skillCalls',
+    'successfulSkillLoads',
     'failures',
     'unknownResults',
     'repeatedSkillLoads'

@@ -2,7 +2,7 @@
 
 import type * as ReactModule from 'react'
 import { domains, type ModuleId } from '../modules'
-import { isAbsoluteDirectory, normalizeDirectory } from '../paths'
+import { parseProjectDirectory, normalizeDirectory } from '../paths'
 import { addProject, buildChanges, createDraft, removeProject, setGlobalFlag, setProjectFlag } from '../settings-model'
 import type { ConfigSnapshot, SettingsChange, SettingsDraft, SwitchState } from '../settings-model'
 import { availableWorkspaceOptions, workspaceOptionLabel, type WorkspaceOption } from '../workspace-options'
@@ -216,6 +216,7 @@ const CSS = `
   border-bottom: 0.5px solid var(--dsw-alias-border-l2);
 }
 .craftwise-project-path {
+  white-space: break-spaces;
   overflow-wrap: anywhere;
   font-family: var(--dsw-font-markdown-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-size: 12px;
@@ -512,12 +513,11 @@ function CraftwiseSettings({ t, form, mirror, useWorkspaces }: CraftwiseSettings
   }
 
   function add() {
-    const entered = path.trim()
-    if (entered.length === 0 || !isAbsoluteDirectory(entered)) {
+    const cwd = parseProjectDirectory(path)
+    if (cwd === undefined) {
       setAddError(t('pathInvalid'))
       return
     }
-    const cwd = normalizeDirectory(entered)
     if (draft.projects.some(project => project.cwd === cwd)) {
       setAddError(t('pathDuplicate'))
       return

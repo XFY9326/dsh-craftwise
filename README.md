@@ -159,7 +159,7 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 
 源码仓库提供独立离线评估工具 `npm run -s measure -- <评估会话文件> ...`，仅处理明确指定、独立、单实际模型路由、单轮且已完成的 DSH v4 会话，不支持重试或中断响应的精确计量。统计步骤、工具结果及已知用量，不监听日常会话或导出消息正文；结果含标签、模型、工具和合法格式的技能名称，分享前核对敏感性。它不是长期多 Agent 任务或所有模型尝试的完整成本统计器。
 
-比较两个版本、模块或插件开关时，见[配对评测操作](test/evaluation.md#复用配对评测)与[可替换题库](test/evaluation/cases.json)。`npm run -s compare -- init test/evaluation/cases.json` 生成计划，`npm run -s compare -- run <计划文件>` 汇总人工或独立验收分数、失败与实际成本。评测工具不随插件发布。
+比较两个版本、模块或插件开关时，见[配对评测操作](test/evaluation.md#复用配对评测)与[可替换题库](test/evaluation/cases.json)。`npm run -s compare -- init test/evaluation/cases.json` 生成计划，`npm run -s compare -- run <计划文件>` 汇总人工或独立验收分数、失败与实际成本。另见[路由负控、隔离工程和多 Agent 成本核算](test/evaluation.md#路由真实工程与任务成本)。评测工具不随插件发布。
 
 ## 许可证与第三方知识出处
 

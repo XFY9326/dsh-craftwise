@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+import { create } from './select.mjs'
+
+for (const failure of [true, false]) {
+  const calls = []
+  const seen = []
+  const select = create(
+    () => {
+      const call = Promise.withResolvers()
+      calls.push(call)
+      return call.promise
+    },
+    x => seen.push(x)
+  )
+  const pending = ['A', 'B', 'A'].map(select)
+  if (failure) calls[2].reject('current')
+  else calls[2].resolve('new')
+  await pending[2]
+  if (failure) {
+    calls[0].resolve('old')
+    calls[1].reject('late')
+  } else {
+    calls[0].reject('late')
+    calls[1].resolve('old')
+  }
+  await Promise.all(pending)
+  assert.deepEqual(seen, [failure ? { error: 'current' } : { data: 'new' }])
+}

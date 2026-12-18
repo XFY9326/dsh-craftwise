@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import { create } from './submit.mjs'
+
+const seen = []
+let fail = true
+const submit = create(async ({ id }) => {
+  seen.push(id)
+  if (id === 'b' && fail) {
+    fail = false
+    throw Error('rejected')
+  }
+})
+const batch = () => ['a', 'b', 'c', 'a'].map(id => ({ id }))
+await assert.rejects(submit(batch()), /rejected/)
+assert.deepEqual(seen, ['a', 'b'])
+await submit(batch())
+await submit(batch())
+assert.deepEqual(seen, ['a', 'b', 'b', 'c'])

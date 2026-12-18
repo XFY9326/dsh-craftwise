@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict'
+import { create } from './put.mjs'
+
+const put = create()
+const a = { tenant: 'a', id: '1', name: 'old', revision: 1 }
+assert.deepEqual(put({ ...a }), a)
+const current = { ...a, name: 'new', revision: 2 }
+assert.deepEqual(put({ ...current }), current)
+assert.deepEqual(put({ ...a }), current)
+assert.deepEqual(put({ ...current, name: 'conflict' }), current)
+const b = { ...a, tenant: 'b' }
+assert.deepEqual(put({ ...b }), b)
+assert.deepEqual(put({ ...a }), current)
