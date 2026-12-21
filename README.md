@@ -18,11 +18,11 @@ Craftwise 通过精简的常驻工程原则和按需加载的专业知识增强 
 - **离线自足与渐进加载**：稳定专业知识已吸收为本地方法，外链仅供溯源、可选拓展与动态事实补证；不要求用户阅读第三方资料。
 - **Agent 执行与上下文工程**：主动选择适用工具、精准检索、可靠编辑、保留执行证据、复用工作记忆、传播重要纠正，并在授权内改善真实工程环境的阻碍。
 - **Agent 自我学习与经验积累**：从实际反馈主动反思、召回和提炼有价值的经验，按授权维护可复用技能，通过真实行为对照与后续复用决定保留、精简或淘汰。
-- **轻量原生集成**：复用 DSH 的 System Prompt、Skill Provider 和配置能力，无额外服务、数据库、调度器或强制工作流。
+- **轻量原生执行策略**：复用 DSH 的 System Prompt、Skill Provider、Goal、Subagent、Team、Workflow、Jobs、Timeline、Auto Resume、Session Query 与配置能力；只提供选择与专业指导，不增加第二套服务、数据库、调度器、Worker 运行时或强制工作流。
 
 ## 安装与使用
 
-面向 DSH 0.3 系列（自 0.3.0-rc.1 起，排除 0.4 的预发行版及后续系列），安装声明以 [package.json](package.json) 的 `engines.dsh` 为准。CI 分别检查 0.3.0-rc.1、rc.2、rc.3、rc.4 的原生服务集成，源码锁文件以 rc.2 为基线；请以对应提交的 CI 结果判断已验证版本。未来 0.3 版本仍需按实际发布验证，不保证仅凭 SemVer 范围即可运行。0.2 系列的宿主会话服务及提示词退休行为存在差异，暂不声明兼容。
+面向 DSH 0.3 系列（自 0.3.0-rc.1 起，排除 0.4 的预发行版及后续系列），安装声明以 [package.json](package.json) 的 `engines.dsh` 为准。CI 分别检查 0.3.0-rc.1、rc.2、rc.3、rc.4 的原生服务集成，源码锁文件以 rc.4 为基线；请以对应提交的 CI 结果判断已验证版本。未来 0.3 版本仍需按实际发布验证，不保证仅凭 SemVer 范围即可运行。0.2 系列的宿主会话服务及提示词退休行为存在差异，暂不声明兼容。
 
 ### 从源码目录安装
 
@@ -134,7 +134,9 @@ Craftwise 通过一个常驻 Core 和一个原生 Skill Provider 提供知识。
 
 通用专业知识由 Craftwise 维护；项目业务规则、技术选型、设计语言与工程约束由项目自身维护；现场证据和临时决定属于当前任务。AGENTS.md 是项目特有约束、导航及真实工作入口，不是通用 SKILL 或历史流水。Knowledge 提供[编写、审查及维护 AGENTS.md 的方法](skills/craftwise-knowledge/references/agent-instructions.md)，包括嵌套作用域、宿主发现和实际生效核对，不强制创建文件或固定模板。不会把单个项目的偏好自动推广成通用规则，也不会在日常开发中自动改写插件自身。
 
-Collaboration 支持在用户明确要求或其认可的项目工作流明确允许时自主进行逻辑提交，无需逐次请示。仅授权修改代码不等于授权暂存或提交；缺少提交授权时保留工作区及既有暂存状态。远端写入、合并、改写历史与发布分别核实授权，当前任务的限制优先，详见 [Git 授权与工作区约定](skills/craftwise-collaboration/SKILL.md#工作区与-git-授权)。
+Collaboration 负责按任务选择 DSH 原生执行机制：长期目标使用 Goal，独立工作按需使用 Subagent/Team/Workflow，Ralph 仅在用户明确要求时使用，长时间执行使用宿主 Jobs 或终端，进度展示、自动恢复与历史召回使用对应原生能力。这些机制由宿主提供，Craftwise 不实现第二套驱动、任务库、调度器、恢复系统或权限系统；实际可用性要按当前 Profile、Agent Preset、作用域与权限核对，缺失时安全降级。Craftwise 不提供固定专业领域 Agent Preset 或 Workflow 模板，专业方法由 SKILL 与项目规范承载。完整策略见[原生执行机制与长期任务](skills/craftwise-collaboration/references/native-execution.md)。
+
+Collaboration 也支持在用户明确要求或其认可的项目工作流明确允许时自主进行逻辑提交，无需逐次请示。仅授权修改代码不等于授权暂存或提交；缺少提交授权时保留工作区及既有暂存状态。远端写入、合并、改写历史与发布分别核实授权，当前任务的限制优先，详见 [Git 授权与工作区约定](skills/craftwise-collaboration/SKILL.md#工作区与-git-授权)。
 
 Execution 指导使用现有工具与工作信息能力；Learning 指导从实际成功和失败提炼可复用经验，复用时核实并在授权范围内自主记录、合并、修正或形成项目/全局 SKILL。它们不自建代码图谱、日志服务、缓存、记忆库或后台学习系统。启用 Learning 不授予长期、全局或跨项目写入权限；已有明确维护授权时无需逐项确认，具体持久化与技能发现由实际宿主能力决定。用户可在项目现有规范或宿主认可的授权入口一次明确允许维护项目经验及项目 SKILL（例如「允许在本项目现有知识及技能目录内自主记录和修订经验证的经验，不写全局、不共享」）；项目代码修改授权本身不自动扩大为长期全局授权。普通任务不得自动改写 Craftwise 自身、Core 或授权规则。
 
@@ -156,6 +158,8 @@ Craftwise 是专业能力与行为引导层，不是强制安全边界、自动�
 | `npm pack`             | 构建并生成发行包                                       |
 
 [CI](https://github.com/XFY9326/dsh-craftwise/actions/workflows/ci.yml) 在锁文件基线执行完整 `npm run check`（含格式、Lint、knip），其余版本执行 `npm run check:compat`。每组安装后核对宿主依赖版本，断网编译并运行全部测试，检查模块配置继承、独立启停、原生提供方优先级、参考文档在 `SKILL.md` 中的直接链接、资源读取及发行包内容；复用构建产物并在解包目录中运行宿主与静态资源套件。Core 与目录长度仅作诊断，不把提示词字面匹配当成 Agent 行为测试。设置页属于 DSH Web 客户端，需在目标 DSH 版本的实际页面复验；上述自动检查不覆盖浏览器交互。
+
+DSH 能力的版本核查、默认状态、源码依据与 Craftwise 的运行时边界见 [DSH 原生能力基线](docs/dsh-capabilities.md)。
 
 常规 CI 只在分支推送、PR 和手动触发时执行。推送 `v*` 标签触发独立的发布工作流：标签必须等于 `v` 加 `package.json` 的 `version`，并等待该提交在 `main` 上的 CI 成功后才发布，不重复运行 CI 矩阵；标签或版本不一致、CI 未成功时失败且不发布。对应版本或 Release 已存在时跳过该发布步骤。发布使用 `npm pack` 生成的发行包，同时创建 GitHub Release 并发布到 GitHub Packages。
 
