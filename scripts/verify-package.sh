@@ -14,8 +14,8 @@ diff -u "$bundle/expected" "$bundle/packed"
 
 tar -xzf "$bundle/$archive" -C "$bundle"
 ln -s "$PWD/node_modules" "$bundle/package/node_modules"
-cp test/host.test.js test/skills.test.js "$bundle/package/"
+cp test/host.test.js test/model-surface.test.js test/skills.test.js "$bundle/package/"
 (
   cd "$bundle/package"
-  node --test host.test.js skills.test.js
+  node --test host.test.js model-surface.test.js skills.test.js
 )
