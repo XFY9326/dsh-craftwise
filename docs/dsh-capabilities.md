@@ -54,7 +54,7 @@
 - **提供固定 Workflow 模板/调度器**：宿主已有模型编写 Workflow 与并行组合；没有稳定复用证据前不增加模板或引擎。
 - **Hook 自动 Rearm Goal 或自定义 Goal Round Driver**：会绕过 DSH 的用户授权、暂停、Fork 与恢复语义；Craftwise 只指导正确使用原生机制。
 - **全局工具 Guard 禁止 sleep 或长等待**：特定自动化编排可以按角色预设收紧前台等待并把长命令转入后台，但普通工程任务存在合法的等待与交互式命令；Craftwise 不能未经任务授权全局改变其他工具行为。优先复用宿主 Preset、项目配置与指导，不安装通用拦截器。
-- **事件轮询、Webhook、常驻 Worker、任务库、进度系统、会话恢复、权限与沙箱**：属于本任务明确排除的基础设施，且 DSH 已有对应原生能力。
+- **事件轮询、Webhook、常驻 Worker 池、独立任务队列/任务库、进度系统、会话恢复、权限与沙箱**：属于本任务明确排除的基础设施。DSH 提供相关基础原语，但不等于 Superagent 的完整实现；Craftwise 不自行补建这些平台层能力（具体差异见下节）。
 
 ## Superagent 参考取舍
 
@@ -62,8 +62,17 @@
 
 - **吸收为 Craftwise 方法**：保留原始请求与授权范围；恢复前核对真实状态和副作用；任务/策略/权限变化时复核受影响工作；不把未完成或草稿说成 ready；后台工作未结算不报告等待或完成；独立委托和协调者不重复调查；Cordis effect 清理与模型可见面结构验证；视觉改动保留真实改前/改后证据。
 - **保留为宿主/部署选择**：角色工具集、前台等待阈值、Agent Preset、模型选择和权限组合；Craftwise 提供选择指导与降级，不硬编码岗位、沙箱或权限。
-- **不迁移**：GitHub/飞书轮询与订阅、Ticket/Mandate 数据库、独立 Orchestrator/Worker 运行时、常驻 Worker 池、任务队列/进度系统、管理面板、Prompt 编辑与版本库、自动合并行数阈值、全局 full-access 和自带权限系统。
+- **不迁移**：GitHub/飞书轮询与订阅、Ticket/Mandate 数据库、独立 Orchestrator/Worker 运行时、常驻 Worker 池、通用任务队列/进度系统、业务管理面板、Prompt 编辑与版本库、自动合并行数阈值、全局 full-access 和自带权限系统。不迁移不等于 DSH 已提供 Superagent 的等价实现，详见下表。
 - **不照搬的测试方式**：Superagent 对模型可见文本、词表和角色预算有专门断言；Craftwise 按任务要求以结构、注册、引用、生命周期与公开接口为主，避免把自然语言指导当作固定程序协议。语义收益仍由独立行为评测判断。
+
+### 与 DSH 原生能力的对应关系
+
+| Superagent 能力     | DSH 当前实际提供                                                                                                                                                                                                | 差异与 Craftwise 取舍                                                                                                                                                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 常驻 Worker 池      | `dsh-subagent` 提供持久化、可继续对话的本地子 Agent 会话，并按子 Agent 树限制活跃容量（`maxActiveSubagents`，默认 8）；达到容量时拒绝新创建或冷恢复，不排队                                                     | 没有预先创建的空闲 Worker 池，也没有跨任务共享池；空闲且有 inbox 输入的 child 可以驻留。Craftwise 只指导按需委派与复用，不建 Worker 池                                                                                                                  |
+| 通用任务队列        | Session inbox（`followup`/`steer`）、`dsh-jobs` 的后台命令任务、`dsh-schedule` 的持久化定时指令投递、Team 任务板、Workflow/Goal 轮次；Schedule 内部有管理/投递 FIFO                                             | 没有通用的业务任务队列或持久 effect queue；Jobs 属于进程内后台执行，随宿主进程结束，Schedule 不是通用任务调度器。Craftwise 不实现独立队列                                                                                                               |
+| 管理面板            | Web/Desktop 的 Session panel（Environment、Jobs、Subagent、Team、Timeline 等）、Plugins、Settings、Automation、Goal/Team UI、Trajectory、Stats、Session Inspector；插件可通过公开扩展点注册设置页和 Client 面板 | 有原生管理 UI 和扩展点，但没有 Ticket/Mandate 业务对象的现成面板；Craftwise 不建独立管理面板                                                                                                                                                            |
+| Prompt 编辑与版本库 | System Prompt 分节与作用域覆盖、Agent Preset、persona 配置、文件型 Skills、带 revision 的 Settings 表单，以及 Session 中 Prompt 变更记录与 Trajectory 查看                                                      | System Prompt 文本来自部署配置/插件组合，没有最终用户 Prompt 编辑 API；Agent Preset 页面只读，预设通过 bundle/Creator 编辑；没有 Superagent 式的 Prompt 草稿、preview、历史版本、恢复与 override base 版本库。Craftwise 继续使用静态技能与 DSH 原生组合 |
 
 ## 兼容性与验证边界
 
