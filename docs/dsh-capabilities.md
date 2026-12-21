@@ -5,7 +5,7 @@
 ## 核查范围
 
 - Craftwise 基线：`998e618`（v0.2.2）。
-- DSH 最新发布：npm `latest` / `next` 均为 `0.3.0-rc.4`；对应 GitHub 标签 `dsh-v0.3.0-rc.4`，提交 `22a53e17f6b4c38096bfa655da76c46f2f9887b3`。本机实际运行的 DSH 为 `0.3.0-rc.3`，开发与测试依赖已升级并锁定到 `0.3.0-rc.4`。
+- DSH 最新发布：npm `latest` / `next` 均为 `0.3.0-rc.4`；对应 GitHub 标签 `dsh-v0.3.0-rc.4`，提交 `22a53e17f6b4c38096bfa655da76c46f2f9887b3`。默认开发分支 `master` 核查时位于提交 `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`，仅作为前瞻线索，不用于替代发布包验证。本机实际运行的 DSH 为 `0.3.0-rc.3`，开发与测试依赖已升级并锁定到 `0.3.0-rc.4`。
 - 证据级别：
   - **运行验证**：通过本仓库真实 Cordis 宿主服务挂载插件，并核对注册、作用域、配置、清理与模型可见面。
   - **源码/文档核对**：阅读目标版本包内的源码、类型、README 或附带文档；未由 Craftwise 实际挂载验证。
@@ -58,7 +58,7 @@
 ## 兼容性与验证边界
 
 - 声明范围仍为 `engines.dsh: >=0.3.0-rc.1 <0.4.0-0`；锁文件与本地检查基线已更新到 `0.3.0-rc.4`，CI 配置覆盖 rc.1、rc.2、rc.3、rc.4。
-- 已通过真实宿主服务验证 Craftwise 自身的 System Prompt、Skill Provider、项目目录配置、提供方优先级、重复加载清理与模型可见面（见 `test/host.test.js`、`test/model-surface.test.js`、`test/skills.test.js`）。
+- 本地已按 CI 的宿主依赖组合对 `0.3.0-rc.1`、`rc.2`、`rc.3`、`rc.4` 分别执行 `npm run check:compat`，52 项测试全部通过；`rc.4` 锁文件基线另执行完整 `npm run check` 与发行包离线验证。真实宿主服务验证了 Craftwise 自身的 System Prompt、Skill Provider、项目目录配置、提供方优先级、重复加载清理与模型可见面（见 `test/host.test.js`、`test/model-surface.test.js`、`test/skills.test.js`）。
 - Goal、Subagent、Team、Workflow、Ralph、Jobs、Terminal、Timeline、Auto Resume、Session Query、PTC、Worktree、Agent Preset 的语义来自对应版本包文档/源码核对；本仓库测试没有启动这些可选插件的完整运行组合，也不把文档核对表述为运行验证。
 - 未验证：完整 DSH 离线安装、真实模型行为效果、标准与 PTC 模式下真实会话行为、各可选插件在实际 Profile 中的挂载组合、浏览器设置页交互。行为评测方案见 [test/evaluation.md](../test/evaluation.md)。
 
