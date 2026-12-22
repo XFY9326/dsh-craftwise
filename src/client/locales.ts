@@ -7,6 +7,8 @@ export const en = {
   description:
     'Choose which professional skills can be discovered and loaded on demand. Changes take effect without restarting the plugin: they apply to later skill discovery and do not retract text already in a conversation.',
   globalTitle: 'Global',
+  reminderTitle: 'Skill reminder interval',
+  reminderHint: 'Remind after this many agent steps (default: 40). Set to 0 to disable.',
   globalHint: 'Used where no project override applies. Each change writes an explicit value.',
   projectsTitle: 'Projects',
   projectsHint:
@@ -84,6 +86,8 @@ export const zh: Record<CraftwiseLocaleKey, string> = {
   description:
     '选择哪些专业技能可被发现并按需加载。修改无需重启插件，在之后的技能发现中生效，不会撤回已经进入会话的内容。',
   globalTitle: '全局',
+  reminderTitle: 'Skill 提醒间隔',
+  reminderHint: '每经过指定数量的 Agent 步骤后提醒（默认 40）；设为 0 则关闭。',
   globalHint: '用于没有匹配项目覆盖的工作目录。每次更改都会写入明确的值。',
   projectsTitle: '项目',
   projectsHint:

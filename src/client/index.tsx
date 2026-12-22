@@ -588,6 +588,25 @@ function CraftwiseSettings({ t, form, mirror, useWorkspaces }: CraftwiseSettings
             {t('conflict')}
           </p>
         )}
+        <section className="craftwise-group" aria-labelledby="craftwise-reminder-title">
+          <h3 className="craftwise-group-title" id="craftwise-reminder-title">
+            {t('reminderTitle')}
+          </h3>
+          <p className="craftwise-hint">{t('reminderHint')}</p>
+          <input
+            className="craftwise-select"
+            aria-label={t('reminderTitle')}
+            type="number"
+            min="0"
+            step="1"
+            disabled={disabled}
+            value={draft.skillReminderInterval}
+            onChange={event => {
+              const value = event.target.value === '' ? 0 : event.target.valueAsNumber
+              if (Number.isSafeInteger(value) && value >= 0) edit({ ...draft, skillReminderInterval: value })
+            }}
+          />
+        </section>
         <section className="craftwise-group" aria-labelledby="craftwise-global-title">
           <h3 className="craftwise-group-title" id="craftwise-global-title">
             {t('globalTitle')}

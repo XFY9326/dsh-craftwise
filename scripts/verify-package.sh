@@ -8,7 +8,7 @@ archive=$(npm pack --offline --ignore-scripts --silent --pack-destination "$bund
 tar -tzf "$bundle/$archive" | cut -d/ -f2- | sort > "$bundle/packed"
 {
   git ls-files LICENSE README.md package.json cordis.patch.yml icon.svg locale skills
-  printf '%s\n' dist/{index,client,modules,settings-model,paths,workspace-options}.js
+  printf '%s\n' dist/{index,client,modules,settings-model,paths,workspace-options,skill-reminder}.js
 } | sort > "$bundle/expected"
 diff -u "$bundle/expected" "$bundle/packed"
 

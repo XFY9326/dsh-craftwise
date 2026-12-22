@@ -42,10 +42,17 @@
 
 - `ctx.systemPrompt.section()`：注册常驻 Core，并依靠宿主 effect 清理与退休说明。
 - `ctx.skills.registerProvider()`：注册离线只读技能提供方；`list()` 返回元数据，`get()` 按配置加载正文。
-- `ctx.on('loader/volatile-update', ...)`：在模块或项目目录配置变化时使技能目录失效；不监听业务会话或外部平台。
-- 运行时只注入 `skills` 与 `systemPrompt` 两个必需服务。Goal、Team、Subagent、Workflow、Jobs、Terminal、Timeline、Session Query、Auto Resume、PTC、Worktree、Agent Preset 等均不由 Craftwise 注入或持有；缺失时基础 Core 与技能仍可工作，Agent 按指导降级。
+- `ctx.on('loader/volatile-update', ...)`：在模块或项目目录配置变化时使技能目录失效；周期提醒仅监听模型步骤和相关消息来源，不读取业务正文或监听外部平台。
+- Skill 周期提醒使用 Agent 模型流的开始事件统计进程内每 Agent 的实际模型步骤，通过 `agent/pre-step` 返回原生消息；通过结构化来源识别用户消息和原生目录。配置默认 40、0 禁用；当前目录的 Craftwise 模块全关时不提醒。计数不持久化，Agent 销毁或插件卸载时释放。
+- 运行时只注入 `skills` 与 `systemPrompt` 两个必需服务；提醒按需查询可选工具和工作目录服务，缺失时跳过，不增加强制服务依赖。Goal、Team、Subagent、Workflow、Jobs、Terminal、Timeline、Session Query、Auto Resume、PTC、Worktree、Agent Preset 等均不由 Craftwise 注入或持有；缺失时基础 Core 与技能仍可工作，Agent 按指导降级。
 
 插件不注册模型工具、命令、后台服务、数据库或调度器；Core 与技能正文只提供判断和行动指导，不构成能力存在的证明。
+
+### 周期提醒的宿主限制
+
+在 rc.4 源码中，`agent-loop` 的 `pre-step` 既用于普通续步，也可能用于结束前的最后检查；是否仍欠模型回复的 `turnEnds` 是循环内部状态。空消息可能属于任一情况，插入提醒会使原本结束的任务继续。因此 Craftwise 只在已有非空消息的步骤插入提醒，可能错过空消息工具续步。`agent.inject()` 虽不唤醒空闲 Agent，但在运行中入队可能延长当前轮次，不能用来绕过这一限制。
+
+`llm/stream` 中的循环请求不可修改，没有找到支持的单请求临时注入接口；提醒使用原生消息，因而保留在会话历史中。原生 Skill 目录也在 `pre-step` 瀑布钩子的 `next()` 之后添加；Craftwise 使用前置监听器观察常规顺序的最终消息，但其他插件的前置监听或动态顺序可能影响同一步去重。Native 模式查询当前 Agent 可见的 `skill` 工具；PTC 通用工具接口只暴露程序入口，不暴露其绑定，无法可靠确认 Skill 可调用时跳过提醒。不会扫描完整历史或自行重建宿主执行状态。
 
 ## 经核查后未实施或取消的候选
 
@@ -77,9 +84,9 @@
 ## 兼容性与验证边界
 
 - 声明范围仍为 `engines.dsh: >=0.3.0-rc.1 <0.4.0-0`；锁文件与本地检查基线已更新到 `0.3.0-rc.4`，CI 配置覆盖 rc.1、rc.2、rc.3、rc.4。
-- 本地已按 CI 的宿主依赖组合对 `0.3.0-rc.1`、`rc.2`、`rc.3`、`rc.4` 分别执行 `npm run check:compat`，52 项测试全部通过；`rc.4` 锁文件基线另执行完整 `npm run check` 与发行包离线验证。真实宿主服务验证了 Craftwise 自身的 System Prompt、Skill Provider、项目目录配置、提供方优先级、重复加载清理与模型可见面（见 `test/host.test.js`、`test/model-surface.test.js`、`test/skills.test.js`）。
+- 本地已按 CI 的宿主依赖组合对 `0.3.0-rc.1`、`rc.2`、`rc.3`、`rc.4` 分别执行 `npm run check:compat`，各 61 项测试通过。真实宿主服务验证了 Craftwise 自身的 System Prompt、Skill Provider、项目目录配置、提供方优先级、重复加载清理与模型可见面；真实 AgentLoop 与模拟模型还验证了原生目录、步骤计数、请求重试及正常结束不多发请求（见 `test/host.test.js`、`test/model-surface.test.js`、`test/skills.test.js`、`test/reminder.test.js`）。
 - Goal、Subagent、Team、Workflow、Ralph、Jobs、Terminal、Timeline、Auto Resume、Session Query、PTC、Worktree、Agent Preset 的语义来自对应版本包文档/源码核对；本仓库测试没有启动这些可选插件的完整运行组合，也不把文档核对表述为运行验证。
-- 未验证：完整 DSH 离线安装、真实模型行为效果、标准与 PTC 模式下真实会话行为、各可选插件在实际 Profile 中的挂载组合、浏览器设置页交互。行为评测方案见 [test/evaluation.md](../test/evaluation.md)。
+- 未验证：完整 DSH 离线安装、真实模型行为效果、PTC 模式下真实会话行为、压缩后原生目录重新注入的真实循环、各可选插件在实际 Profile 中的挂载组合、浏览器设置页交互。行为评测方案见 [test/evaluation.md](../test/evaluation.md)。
 
 ## 参考文献与来源
 
