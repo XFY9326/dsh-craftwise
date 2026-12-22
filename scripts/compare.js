@@ -69,7 +69,7 @@ export function exposure(events) {
   if (catalog?.form === 'catalog' && Array.isArray(catalog.entries) && catalog.entries.every(s => nonempty(s?.name))) {
     const names = catalog.entries
       .map(s => s.name)
-      .filter(name => /^craftwise-[a-z0-9-]+$/.test(name))
+      .filter(name => name === 'using-craftwise' || /^craftwise-[a-z0-9-]+$/.test(name))
       .sort()
     // Duplicate names cannot establish which provider was visible.
     if (new Set(names).size === names.length) skills = names

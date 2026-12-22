@@ -1,4 +1,5 @@
 export const domains = [
+  'using',
   'product',
   'architecture',
   'development',
@@ -16,3 +17,7 @@ export const domains = [
 ] as const
 
 export type ModuleId = (typeof domains)[number]
+
+export function skillName(id: ModuleId) {
+  return id === 'using' ? 'using-craftwise' : `craftwise-${id}`
+}

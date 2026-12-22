@@ -120,6 +120,11 @@ function snapshot(id, core, skills) {
   return events
 }
 
+test('catalog exposure includes the Craftwise guide but not unrelated guides', () => {
+  const events = snapshot('b', true, ['using-other', 'using-craftwise'])
+  assert.deepEqual(exposure(events).skills, ['using-craftwise'])
+})
+
 test('plugin requires actual off/on evidence before the first request, not a label', () => {
   const run = fixture()
   run.mode = 'plugin'

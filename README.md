@@ -54,6 +54,7 @@ Core 随插件启用而常驻，统一工程理念与行为边界。以下专业
 
 | 模块配置键                                               | 专业能力                                                          |
 | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| [using](skills/using-craftwise/SKILL.md)                 | Craftwise 使用指南：选择技能、拆分任务、跟踪进度与交接            |
 | [product](skills/craftwise-product/SKILL.md)             | 需求发现、Grill、方案探索、领域建模、价值取舍与业务验收           |
 | [architecture](skills/craftwise-architecture/SKILL.md)   | 系统设计、模块边界、接口契约、数据与质量属性                      |
 | [development](skills/craftwise-development/SKILL.md)     | 代码设计、实现、调试、重构及复杂度治理                            |
@@ -69,7 +70,9 @@ Core 随插件启用而常驻，统一工程理念与行为边界。以下专业
 | [learning](skills/craftwise-learning/SKILL.md)           | 自我反思、历史经验召回、踩坑记录、技能自动提炼与持续演进          |
 | [writing](skills/craftwise-writing/SKILL.md)             | 文本审查与改写、术语一致、去套话与可读性                          |
 
-技能名为 `craftwise-` 加模块配置键，例如 `craftwise-design`。
+使用指南的技能名是 `using-craftwise`，配置键是 `using`。不确定如何选用或组合技能时再加载它；关闭指南不会关闭其他技能或 Core。其余技能名为 `craftwise-` 加模块配置键，例如 `craftwise-design`。
+
+多步骤任务优先用宿主已有的任务树或任务板记录依赖、负责人和验收条件，在进展、阻塞或范围变化时及时更新。团队负责人（lead）不在前台执行会阻塞协调的任务；将耗时工作委派或交给受管后台作业，自己负责协调、核验与集成。
 
 **Product、Design 与 Frontend 相互协作，不分先后顺序。** Product 关注要解决的问题、价值及业务语义；Design 从用户目标推导可理解、好用、有品质的产品体验，无需预先确定技术栈；Frontend 负责可靠实现界面软件，涵盖 Web、桌面、移动及其他交互平台。纯设计、纯工程或完整开发任务可按实际需要选择其中一项或多项。
 

@@ -2,7 +2,7 @@
 
 import type * as ReactModule from 'react'
 import icon from '../../icon.svg'
-import { domains, type ModuleId } from '../modules'
+import { domains, skillName, type ModuleId } from '../modules'
 import { parseProjectDirectory, normalizeDirectory } from '../paths'
 import { addProject, buildChanges, createDraft, removeProject, setGlobalFlag, setProjectFlag } from '../settings-model'
 import type { ConfigSnapshot, SettingsChange, SettingsDraft, SwitchState } from '../settings-model'
@@ -599,7 +599,7 @@ function CraftwiseSettings({ t, form, mirror, useWorkspaces }: CraftwiseSettings
                 <div className="craftwise-row-text">
                   <div className="craftwise-row-name">
                     <span>{moduleLabel(t, id)}</span>
-                    <span className="craftwise-skill">craftwise-{id}</span>
+                    <span className="craftwise-skill">{skillName(id)}</span>
                   </div>
                   <div className="craftwise-row-hint">{moduleHint(t, id)}</div>
                 </div>

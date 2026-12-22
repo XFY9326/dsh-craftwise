@@ -39,6 +39,8 @@ export const en = {
   coreNote:
     'The Craftwise core prompt is controlled by enabling or disabling this plugin, not by these skill switches.',
   projectEmptyHint: 'A new project is not saved until at least one module is set to On or Off.',
+  m_using_name: 'Using Craftwise',
+  m_using_hint: 'Choose skills, plan work, and track progress',
   m_product_name: 'Product',
   m_product_hint: 'Requirements, business rules, and tradeoffs',
   m_architecture_name: 'Architecture',
@@ -111,6 +113,8 @@ export const zh: Record<CraftwiseLocaleKey, string> = {
   readOnly: '本部署的配置为只读。',
   coreNote: 'Craftwise 常驻原则由整个插件的启停控制，不由这里的技能开关控制。',
   projectEmptyHint: '新项目至少把一个模块设为“开启”或“关闭”后才会保存。',
+  m_using_name: '使用 Craftwise',
+  m_using_hint: '选择技能、拆分任务与跟踪进度',
   m_product_name: '产品',
   m_product_hint: '需求、业务规则与取舍',
   m_architecture_name: '架构',

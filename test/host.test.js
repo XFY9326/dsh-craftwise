@@ -167,9 +167,20 @@ test('learning and execution have independent switches and inherited project ove
   }
 })
 
+test('using-craftwise follows its own global switch and project override', async () => {
+  const ctx = await host()
+  const cwd = resolve('example')
+  await ctx.plugin(plugin, { modules: { using: false }, projects: { [cwd]: { using: true } } })
+  assert.equal(await ctx.skills.get('using-craftwise'), undefined)
+  assert.ok(await ctx.skills.get('using-craftwise', { cwd, scope: {} }))
+  assert.ok(await ctx.skills.get('craftwise-product'))
+})
+
 test('disabling every module preserves Core and does not remove unrelated providers', async () => {
   const ctx = await host()
-  const modules = Object.fromEntries((await readdir('skills')).map(dir => [dir.slice('craftwise-'.length), false]))
+  const modules = Object.fromEntries(
+    (await readdir('skills')).map(dir => [dir === 'using-craftwise' ? 'using' : dir.slice('craftwise-'.length), false])
+  )
   ctx.skills.register({ name: 'local-guide', description: 'Project instructions', source: 'runtime', content: 'Local' })
   const fiber = ctx.plugin(plugin, { modules })
   await fiber
