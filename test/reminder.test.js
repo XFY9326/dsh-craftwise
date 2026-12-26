@@ -252,6 +252,8 @@ test('real AgentLoop retries one step without advancing the reminder or extendin
       })
     }
   })
+  // DSH 0.4.0-alpha.1 asks for a decision on every request finish, not only errors.
+  ctx.on('agent/request-finish', async ({ reason }, next) => (reason.kind === 'error' ? { kind: 'retry' } : next()))
   ctx.on('agent/request-error', async () => ({ kind: 'retry' }))
   await ctx.plugin(NativeSkill, {})
   const fiber = await ctx.plugin(plugin, { skillReminderInterval: 3 })
