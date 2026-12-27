@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "strict": true,
+    // DSH 0.4.0-rc.1's dsh-llm declarations re-export MessageSourceMap twice.
+    "skipLibCheck": true,
     "target": "ES2023",
     "module": "NodeNext",
     "types": ["node"],

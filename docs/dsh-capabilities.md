@@ -5,7 +5,7 @@
 ## 核查范围
 
 - Craftwise 基线：`998e618`（v0.2.2）。
-- 下方原生能力矩阵以 `0.3.0-rc.4` 为基线；Craftwise 自身使用的宿主接口另在 `0.3.0-rc.5` 与 `0.4.0-alpha.1` 的 npm 发布包上验证。不以开发分支或发布标签代替目标版本的实际包。
+- 下方原生能力矩阵以 `0.3.0-rc.4` 为基线；Craftwise 自身使用的宿主接口还在 `0.3.0-rc.5`、`0.4.0-alpha.1` 和 `0.4.0-rc.1` 的 npm 发布包上验证。不以开发分支或发布标签代替目标版本的实际包。
 - 证据级别：
   - **运行验证**：通过本仓库真实 Cordis 宿主服务挂载插件，并核对注册、作用域、配置、清理与模型可见面。
   - **源码/文档核对**：阅读目标版本包内的源码、类型、README 或附带文档；未由 Craftwise 实际挂载验证。
@@ -83,7 +83,7 @@
 
 ## 兼容性与验证边界
 
-- 声明范围为 `engines.dsh: >=0.3.0-rc.1 <0.4.0-0 || 0.4.0-alpha.1`；开发锁文件使用 `0.3.0-rc.5`，CI 覆盖 rc.1 至 rc.5 及 alpha.1。CI 在 alpha.1 组合中安装其发布清单声明的 Cordis `4.2.2-alpha.3`、Loader `1.2.2-alpha.3` 和 Schemastery `3.20.2-alpha.3`；不声明支持其他 0.4 版本。
+- 开发锁文件使用 `0.3.0-rc.5`；CI 覆盖 `0.3.0-rc.1` 至 `rc.5`，以及精确声明的 `0.4.0-alpha.1` 和 `0.4.0-rc.1`。后两组分别使用 Cordis、Loader、Schemastery 的 `4.2.2-alpha.3` / `1.2.2-alpha.3` / `3.20.2-alpha.3` 和 `4.3.0` / `1.3.0` / `3.21.0`。RC.1 的 `dsh-llm` 发布声明重复导出 `MessageSourceMap`，宿主端构建跳过声明文件内部检查，仍严格检查 Craftwise 源码。
 - 宿主集成测试验证 Craftwise 的 System Prompt、Skill Provider、项目目录配置、提供方优先级、重复加载清理与模型可见面；真实 AgentLoop 与模拟模型还验证原生目录、步骤计数、请求重试及正常结束不多发请求。alpha.1 的重试决策改用 `agent/request-finish`；只有测试夹具需要适配，Craftwise 不注册重试决策，不接管宿主的重试策略。
 - Goal、Subagent、Team、Workflow、Ralph、Jobs、Terminal、Timeline、Auto Resume、Session Query、PTC、Worktree、Agent Preset 的语义来自对应版本包文档/源码核对；本仓库测试没有启动这些可选插件的完整运行组合，也不把文档核对表述为运行验证。
 - 未验证：完整 DSH 离线安装、真实模型行为效果、PTC 模式下真实会话行为、压缩后原生目录重新注入的真实循环、各可选插件在实际 Profile 中的挂载组合、浏览器设置页交互。行为评测方案见 [test/evaluation.md](../test/evaluation.md)。
@@ -91,5 +91,5 @@
 ## 参考文献与来源
 
 - DSH `0.3.0-rc.4` 包内 `docs/architecture.md`、`docs/tool-catalog.md`、`docs/subsystems/`、各包 README 与 `src/` 类型/实现；npm 发布标签与 GitHub 标签 `dsh-v0.3.0-rc.4`。
-- DSH [`0.3.0-rc.5`](https://registry.npmjs.org/@deepseek-ai/dsh/0.3.0-rc.5) 与 [`0.4.0-alpha.1`](https://registry.npmjs.org/@deepseek-ai/dsh/0.4.0-alpha.1) 的发布清单及对应 `@deepseek-ai/dsh-agent-loop` 包内 `src/agent.ts`。
+- DSH [`0.3.0-rc.5`](https://registry.npmjs.org/@deepseek-ai/dsh/0.3.0-rc.5)、[`0.4.0-alpha.1`](https://registry.npmjs.org/@deepseek-ai/dsh/0.4.0-alpha.1) 和 [`0.4.0-rc.1`](https://registry.npmjs.org/@deepseek-ai/dsh/0.4.0-rc.1) 的发布清单及对应宿主包。
 - Craftwise `skills/craftwise-collaboration/references/native-execution.md`：面向 Agent 的选择与使用策略，不复述完整 API 手册。
