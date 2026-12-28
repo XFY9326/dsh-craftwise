@@ -7,7 +7,6 @@ import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import Schema from '@deepseek-ai/schemastery'
 import { domains, skillName, type ModuleId } from './modules.js'
-import { registerSkillReminder } from './skill-reminder.js'
 
 export const name = 'dsh-craftwise'
 export const inject = ['skills', 'systemPrompt']
@@ -33,7 +32,6 @@ interface Ref<T> {
   get(): T
 }
 interface Options {
-  skillReminderInterval: Ref<number>
   modules: Ref<Switches>
   projects: Ref<Record<string, Switches>>
 }
@@ -51,13 +49,6 @@ function checkedProjects(projects: Record<string, Switches>): Record<string, Swi
   return result
 }
 export const Config = Schema.object({
-  skillReminderInterval: Schema.number()
-    .min(0)
-    .max(Number.MAX_SAFE_INTEGER)
-    .step(1)
-    .default(40)
-    .volatile()
-    .description('Skill 周期提醒间隔，0 为关闭 / Skill reminder interval; 0 disables'),
   modules: switches
     .default({})
     .volatile()
@@ -88,7 +79,7 @@ function entry(id: ModuleId) {
   return { id, candidate, load: async () => (await readFile(path, 'utf8')).slice(header[0].length).trim() }
 }
 
-export function apply(ctx: Context, { modules, projects, skillReminderInterval }: Options) {
+export function apply(ctx: Context, { modules, projects }: Options) {
   let projectValue: Record<string, Switches> | undefined
   let overrides = new Map<string, Switches>()
   function projectOverrides() {
@@ -120,8 +111,6 @@ export function apply(ctx: Context, { modules, projects, skillReminderInterval }
     }
     return entries.filter(({ id }) => local[id] ?? defaults[id] ?? true)
   }
-
-  registerSkillReminder(ctx, skillReminderInterval, location => visible(location).length > 0)
 
   ctx.systemPrompt.section({
     name: 'craftwise:core',

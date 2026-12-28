@@ -16,6 +16,17 @@ async function host() {
   return ctx
 }
 
+test('legacy reminder config does not prevent loading Craftwise skills', async () => {
+  const ctx = await host()
+  const config = { skillReminderInterval: 1, modules: { product: false } }
+  assert.equal(Object.hasOwn(plugin.Config({}), 'skillReminderInterval'), false)
+  const fiber = await ctx.plugin(plugin, config)
+  const options = { scope: {} }
+  assert.ok(await ctx.skills.get('craftwise-quality', options))
+  assert.equal(await ctx.skills.get('craftwise-product', options), undefined)
+  await fiber.dispose()
+})
+
 test('project overrides inherit by directory, not scope history; reload invalidates both registries', async () => {
   const ctx = await host()
   const root = {},

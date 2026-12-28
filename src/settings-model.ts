@@ -9,7 +9,7 @@ export interface ConfigSnapshot {
   writable: boolean
 }
 
-export type SettingsChange = { op: 'set'; path: string[]; value: boolean | number | StoredProjects }
+export type SettingsChange = { op: 'set'; path: string[]; value: boolean | StoredProjects }
 
 interface ProjectDraft {
   cwd: string
@@ -18,7 +18,6 @@ interface ProjectDraft {
 }
 
 export interface SettingsDraft {
-  skillReminderInterval: number
   modules: Record<ModuleId, boolean>
   projects: ProjectDraft[]
 }
@@ -70,9 +69,7 @@ function sourceState(snapshot: ConfigSnapshot): SettingsDraft {
   const projects = Object.entries(storedProjects(value))
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .map(([cwd, projectFlags]) => ({ cwd, flags: switches(projectFlags), added: false }))
-  const interval = value.skillReminderInterval
   return {
-    skillReminderInterval: typeof interval === 'number' ? interval : 40,
     modules: globalModules(value),
     projects
   }
@@ -81,7 +78,6 @@ function sourceState(snapshot: ConfigSnapshot): SettingsDraft {
 export function createDraft(snapshot: ConfigSnapshot): SettingsDraft {
   const state = sourceState(snapshot)
   return {
-    skillReminderInterval: state.skillReminderInterval,
     modules: { ...state.modules },
     projects: state.projects.map(project => ({ ...project, flags: { ...project.flags } }))
   }
@@ -122,9 +118,6 @@ export function buildChanges(draft: SettingsDraft, snapshot: ConfigSnapshot): Se
   const initialModules = globalModules(value)
   const initialProjects = storedProjects(value)
   const changes: SettingsChange[] = []
-  if (draft.skillReminderInterval !== sourceState(snapshot).skillReminderInterval) {
-    changes.push({ op: 'set', path: ['skillReminderInterval'], value: draft.skillReminderInterval })
-  }
   for (const id of domains) {
     if (draft.modules[id] !== initialModules[id]) {
       changes.push({ op: 'set', path: ['modules', id], value: draft.modules[id] })

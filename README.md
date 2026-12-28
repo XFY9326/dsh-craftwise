@@ -18,11 +18,11 @@ Craftwise 通过精简的常驻工程原则和按需加载的专业知识增强 
 - **离线自足与渐进加载**：稳定专业知识已吸收为本地方法，外链仅供溯源、可选拓展与动态事实补证；不要求用户阅读第三方资料。
 - **Agent 执行与上下文工程**：主动选择适用工具、精准检索、可靠编辑、保留执行证据、复用工作记忆、传播重要纠正，并在授权内改善真实工程环境的阻碍。
 - **Agent 自我学习与经验积累**：从实际反馈主动反思、召回和提炼有价值的经验，按授权维护可复用技能，通过真实行为对照与后续复用决定保留、精简或淘汰。
-- **轻量原生执行策略**：复用 DSH 的 System Prompt、Skill Provider、Goal、Subagent、Team、Workflow、Jobs、Timeline、Auto Resume、Session Query 与配置能力；只提供选择与专业指导，不增加第二套服务、数据库、调度器、Worker 运行时或强制工作流。
+- **轻量原生执行策略**：复用 DSH 的 System Prompt、Skill Provider、Plan、Goal、Subagent、Team、Jobs、Timeline、Auto Resume、Session Query 与配置能力；只提供选择与专业指导，不增加第二套服务、数据库、调度器、Worker 运行时或强制工作流。
 
 ## 安装与使用
 
-面向 DSH 0.3 系列（自 0.3.0-rc.1 起），另支持 0.4.0-alpha.1 和 0.4.0-rc.1；安装声明以 [package.json](package.json) 的 `engines.dsh` 为准。CI 分别检查上述两个 0.4 版本及 0.3.0-rc.1 至 rc.5 的原生服务集成，源码锁文件以 0.3.0-rc.5 为基线；请以对应提交的 CI 结果判断已验证版本。未来版本仍需按实际发布验证，不保证仅凭 SemVer 范围即可运行。0.2 系列的宿主会话服务及提示词退休行为存在差异，暂不声明兼容。
+本版（Craftwise 0.3.0）仅支持 DSH 0.4.0-alpha.1 和 0.4.0-rc.1；安装声明以 [package.json](package.json) 的 `engines.dsh` 为准。CI 检查这两个版本的原生服务集成，源码锁文件以 0.4.0-rc.1 为基线；请以对应提交的 CI 结果判断已验证版本。DSH 0.3 及更早宿主不再受支持，需要这些版本的用户应继续使用 Craftwise 0.2.x。未来宿主版本仍需按实际发布验证，不保证仅凭 SemVer 范围即可运行。
 
 ### 从源码目录安装
 
@@ -80,21 +80,20 @@ Core 随插件启用而常驻，统一工程理念与行为边界。以下专业
 
 ## 配置
 
-在 DSH 的**设置 → Craftwise 技能**或 Craftwise 插件页调整。也可以直接编辑 DSH 原生插件配置中的 `modules`（全局）、`projects`（本地目录覆盖）和 `skillReminderInterval`（全局）。模块配置默认空，所有专业模块默认开启；设置页和配置文件读写同一份数据。
+在 DSH 的**设置 → Craftwise 技能**或 Craftwise 插件页调整。也可以直接编辑 DSH 原生插件配置中的 `modules`（全局）和 `projects`（本地目录覆盖）。模块配置默认空，所有专业模块默认开启；设置页和配置文件读写同一份数据。
 
 - 全局区为每个专业模块提供开关。更改写入明确的布尔值，不通过删除配置来表示开启。
 - 项目区按目录提供“继承、开启、关闭”三态。“继承”表示该目录不设置这一模块，仍按最近的上级项目或全局设置生效。
 - 项目目录必须是本地绝对路径；按规范化路径匹配，规范化后重复的目录会被拒绝，设置页保存时写入规范化后的目录键。设置页可从已有 DSH 工作区选择目录，也可手动输入本地目录路径。设置页基于当前生效配置编辑：保存只提交实际改动，全局开关按字段写入，项目区一次写入完整的项目覆盖表；并检查保存前读取的配置版本，版本冲突或配置被拒绝时保留草稿。
 - 保存无需重启插件，下一次技能发现使用新值；新会话可核对完整技能目录。已进入会话的提示词和已读取的技能正文不会撤回。
 - 关闭专业模块只影响本插件的技能目录与读取；关闭全部专业模块仍保留 Core，停用整个插件才移除 Core。
-- Skill 周期提醒间隔默认是 40 个模型步骤，接受非负整数；设为 `0` 禁用。宿主配置校验会将显式 `null` 视为缺省并回退到 40。配置热更新后生效。当前目录的 Craftwise 模块全部关闭时不发提醒；提醒的判断范围不限于 Craftwise，也包括其他可用 Skill。
+- Craftwise 不再发送 Skill 周期提醒。旧配置中的 `skillReminderInterval` 可删除；原生技能发现与按需加载不受影响。
 - 提醒是尽力而为：当前 DSH 无法从公开的步骤钩子可靠区分空消息的工具续步与结束检查，因此不会向空消息步骤添加提醒；当前通用工具接口也无法确认 PTC 绑定中的 Skill，因而在无法确认调用能力时跳过。原生目录提醒的同一步去重依赖钩子顺序，其他插件插队可能影响去重。提醒使用宿主消息机制并进入会话历史，不会自行启动或延长任务。
 
 以下为配置对象示例，不是需要写入项目仓库的配置文件：
 
 ```json
 {
-  "skillReminderInterval": 40,
   "modules": {
     "design": false,
     "frontend": false
@@ -140,7 +139,7 @@ Craftwise 通过一个常驻 Core 和一个原生 Skill Provider 提供知识。
 
 通用专业知识由 Craftwise 维护；项目业务规则、技术选型、设计语言与工程约束由项目自身维护；现场证据和临时决定属于当前任务。AGENTS.md 是项目特有约束、导航及真实工作入口，不是通用 SKILL 或历史流水。Knowledge 提供[编写、审查及维护 AGENTS.md 的方法](skills/craftwise-knowledge/references/agent-instructions.md)，包括嵌套作用域、宿主发现和实际生效核对，不强制创建文件或固定模板。不会把单个项目的偏好自动推广成通用规则，也不会在日常开发中自动改写插件自身。
 
-Collaboration 负责按任务选择 DSH 原生执行机制：长期目标使用 Goal，独立工作按需使用 Subagent/Team/Workflow，Ralph 仅在用户明确要求时使用，长时间执行使用宿主 Jobs 或终端，进度展示、自动恢复与历史召回使用对应原生能力。这些机制由宿主提供，Craftwise 不实现第二套驱动、任务库、调度器、恢复系统或权限系统；实际可用性要按当前 Profile、Agent Preset、作用域与权限核对，缺失时安全降级。Craftwise 不提供固定专业领域 Agent Preset 或 Workflow 模板，专业方法由 SKILL 与项目规范承载。完整策略见[原生执行机制与长期任务](skills/craftwise-collaboration/references/native-execution.md)。
+Collaboration 负责按任务选择 DSH 原生执行机制：需要先明确方案并取得批准时使用宿主 Plan mode，长期目标使用 Goal，独立工作按需使用 Subagent/Team，长时间执行使用宿主 Jobs 或终端，进度展示、自动恢复与历史召回使用对应原生能力。这些机制由宿主提供，Craftwise 不实现第二套驱动、任务库、调度器、恢复系统或权限系统；实际可用性要按当前 Profile、Agent Preset、作用域与权限核对，缺失时安全降级。Craftwise 不提供固定专业领域 Agent Preset 或固定编排模板，专业方法由 SKILL 与项目规范承载。完整策略见[原生执行机制与长期任务](skills/craftwise-collaboration/references/native-execution.md)。
 
 Collaboration 也支持在用户明确要求或其认可的项目工作流明确允许时自主进行逻辑提交，无需逐次请示。仅授权修改代码不等于授权暂存或提交；缺少提交授权时保留工作区及既有暂存状态。远端写入、合并、改写历史与发布分别核实授权，当前任务的限制优先，详见 [Git 授权与工作区约定](skills/craftwise-collaboration/SKILL.md#工作区与-git-授权)。
 

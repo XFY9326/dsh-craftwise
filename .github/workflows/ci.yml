@@ -23,26 +23,6 @@ jobs:
       matrix:
         include:
           # The loader must stay within cordis's peer range; schemastery follows it.
-          - dsh: 0.3.0-rc.1
-            cordis: 4.2.0
-            cordis_plugin_loader: 1.2.0
-            schemastery: 3.20.0
-          - dsh: 0.3.0-rc.2
-            cordis: 4.2.0
-            cordis_plugin_loader: 1.2.0
-            schemastery: 3.20.0
-          - dsh: 0.3.0-rc.3
-            cordis: 4.2.1
-            cordis_plugin_loader: 1.2.1
-            schemastery: 3.20.1
-          - dsh: 0.3.0-rc.4
-            cordis: 4.2.1
-            cordis_plugin_loader: 1.2.1
-            schemastery: 3.20.1
-          - dsh: 0.3.0-rc.5
-            cordis: 4.2.1
-            cordis_plugin_loader: 1.2.1
-            schemastery: 3.20.1
           - dsh: 0.4.0-alpha.1
             cordis: 4.2.2-alpha.3
             cordis_plugin_loader: 1.2.2-alpha.3
@@ -56,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # setup-node hashes file contents. Include all four versions in the npm cache key.
+      # setup-node hashes file contents. Include every supported host version in the npm cache key.
       - name: Prepare host profile
         env:
           PROFILE: ${{ toJSON(matrix) }}

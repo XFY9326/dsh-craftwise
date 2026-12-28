@@ -1,6 +1,6 @@
 ---
 name: craftwise-collaboration
-description: 需要决定是否委派、规划和调度团队任务、选择模型与 DSH 执行机制（Goal、Subagent、Team、Workflow、Ralph、Jobs），或处理交接恢复、复杂 Git 工作区与授权时使用。简单独立任务直接做。
+description: 需要决定是否委派、规划和调度团队任务、选择模型与 DSH 执行机制（Plan、Goal、Subagent、Team、Jobs），或处理交接恢复、复杂 Git 工作区与授权时使用。简单独立任务直接做。
 ---
 
 # 组织协作并验收集成结果
@@ -11,12 +11,14 @@ description: 需要决定是否委派、规划和调度团队任务、选择模�
 
 委派能缩短关键路径、减轻认知负担或降低错误风险时才拆分。高度耦合的小任务自行完成；独立子任务用 Subagent，需要持续协调和共享任务状态时再考虑 Team。优先复用合适的执行者，按所需上下文、独立性和实际能力选择 Fresh/Fork。按问题选读：
 
-- 长期目标（Goal）、后台执行、Timeline、自动恢复、历史召回与能力缺失时的替代方案：[原生执行机制与长期任务](references/native-execution.md)。
-- 选择子代理、队友、Fresh/Fork、任务板、工作流或长期循环：[协作编排与 DSH 能力发现](references/orchestration.md)。
+- 需要先方案后批准（Plan）、长期目标（Goal）、后台执行、Timeline、自动恢复、历史召回与能力缺失时的替代方案：[原生执行机制与长期任务](references/native-execution.md)。
+- 选择子代理、队友、Fresh/Fork、任务板、程序化编排或长期循环：[协作编排与 DSH 能力发现](references/orchestration.md)。
 - 选择模型、共享额度、缓存、能力升级或限流处理：[模型选择与资源调度](references/model-selection.md)。
 - 交接、恢复、纠正传播与协作冲突：[交接与恢复](references/handoff.md)。
 
 安装 Craftwise 不会启动上述机制、创建 Worktree 或后台进程。只使用当前宿主实际提供且获授权的能力，不从技能描述或新版文档推定工具、参数、权限或模型可用。
+
+需要先探索并形成方案再实施时，遵循宿主 Plan mode：获批前不实施，要求继续规划时修订。它是软性流程，不限制工具，不增加权限，也不代替验收。
 
 ## 团队 lead 保持可响应
 
