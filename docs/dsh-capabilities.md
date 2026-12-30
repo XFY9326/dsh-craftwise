@@ -4,7 +4,7 @@
 
 ## 核查范围
 
-- Craftwise 版本：`0.3.0`；下方原生能力矩阵以 `0.4.0-rc.1` 为基线。Craftwise 自身使用的宿主接口在 `0.4.0-alpha.1`、`0.4.0-rc.1`、`0.4.0-rc.2` 和 `0.4.1-alpha.1` 的 npm 发布包上验证，不以开发分支或发布标签代替目标版本的实际包。
+- Craftwise 版本：`0.3.1`；下方原生能力矩阵以 `0.4.0-rc.1` 为基线。Craftwise 自身使用的宿主接口在 `0.4.0-alpha.1`、`0.4.0-rc.1`、`0.4.0-rc.2` 和 `0.4.1-alpha.1` 的 npm 发布包上验证，不以开发分支或发布标签代替目标版本的实际包。
 - 证据级别：
   - **运行验证**：通过本仓库真实 Cordis 宿主服务挂载插件，并核对注册、作用域、配置、清理与模型可见面。
   - **源码/文档核对**：阅读目标版本包内的源码、类型、README 或附带文档；未由 Craftwise 实际挂载验证。
@@ -49,7 +49,7 @@
 
 - **运行时代码感知能力并注入工具/Goal/Team 清单**：当前 DSH 已按作用域向模型提供工具 schema、技能目录、Goal/Team/Plan 等策略；再注入会重复信息、扩大上下文并可能与 Preset/权限不一致，收益不足。
 - **注册 Craftwise 专业 Agent Preset**：专业差异已由 SKILL 表达；预设是完整插件组合，新增预设会重复 Core、改变用户权限或绑定特定工具集，未证明比现有 Skill + 权限组合更可靠。
-- **恢复 Workflow、Ralph 或保留 DSH 0.3 兼容层**：DSH 已移除对应工具和执行引擎，Craftwise 0.3.0 仅支持 0.4.0；不再指导这些机制，也不为不受支持的宿主接线或模拟执行。
+- **恢复 Workflow、Ralph 或保留 DSH 0.3 兼容层**：DSH 已移除对应工具和执行引擎，Craftwise 0.3.x 仅支持 DSH 0.4 系列中经 CI 验证的版本；不再指导这些机制，也不为不受支持的宿主接线或模拟执行。
 - **Hook 自动 Rearm Goal 或自定义 Goal Round Driver**：会绕过 DSH 的用户授权、暂停、Fork 与恢复语义；Craftwise 只指导正确使用原生机制。
 - **全局工具 Guard 禁止 sleep 或长等待**：特定自动化编排可以按角色预设收紧前台等待并把长命令转入后台，但普通工程任务存在合法的等待与交互式命令；Craftwise 不能未经任务授权全局改变其他工具行为。优先复用宿主 Preset、项目配置与指导，不安装通用拦截器。
 - **事件轮询、Webhook、常驻 Worker 池、独立任务队列/任务库、进度系统、会话恢复、权限与沙箱**：属于本任务明确排除的基础设施。DSH 提供相关基础原语，但不等于 Superagent 的完整实现；Craftwise 不自行补建这些平台层能力（具体差异见下节）。
@@ -74,7 +74,7 @@
 
 ## 兼容性与验证边界
 
-- 开发锁文件使用 `0.4.1-alpha.1`；CI 精确检查 `0.4.0-alpha.1`、`0.4.0-rc.1`、`0.4.0-rc.2` 和 `0.4.1-alpha.1`。它们分别使用 Cordis、Loader、Schemastery 的 `4.2.2-alpha.3` / `1.2.2-alpha.3` / `3.20.2-alpha.3`、`4.3.0` / `1.3.0` / `3.21.0`（rc.1 与 rc.2 相同）和 `4.3.1-alpha.1` / `1.3.1-alpha.1` / `3.21.1-alpha.1`。Craftwise 0.3.0 不声明 DSH 0.3 或其他未验证版本兼容。
+- 开发锁文件使用 `0.4.1-alpha.1`；CI 精确检查 `0.4.0-alpha.1`、`0.4.0-rc.1`、`0.4.0-rc.2` 和 `0.4.1-alpha.1`。它们分别使用 Cordis、Loader、Schemastery 的 `4.2.2-alpha.3` / `1.2.2-alpha.3` / `3.20.2-alpha.3`、`4.3.0` / `1.3.0` / `3.21.0`（rc.1 与 rc.2 相同）和 `4.3.1-alpha.1` / `1.3.1-alpha.1` / `3.21.1-alpha.1`。Craftwise 0.3.1 不声明 DSH 0.3 或其他未验证版本兼容。
 - 宿主集成测试验证 Craftwise 的 System Prompt、Skill Provider、项目目录配置、提供方优先级、重复加载清理与模型可见面。Craftwise 不注册模型循环钩子，不接管宿主的重试策略。
 - Plan、Goal、Subagent、Team、Jobs、Terminal、Timeline、Auto Resume、Session Query、PTC、Worktree、Agent Preset 的语义来自对应版本包文档/源码核对；本仓库测试没有启动这些可选插件的完整运行组合，也不把文档核对表述为运行验证。
 - 未验证：完整 DSH 离线安装、真实模型行为效果、PTC 模式下真实会话行为、压缩后原生目录重新注入的真实循环、各可选插件在实际 Profile 中的挂载组合、浏览器设置页交互。行为评测方案见 [test/evaluation.md](../test/evaluation.md)。
