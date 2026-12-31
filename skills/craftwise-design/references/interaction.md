@@ -50,4 +50,12 @@
 
 从实际任务识别存在的状态，再定义进入条件、可见反馈、恢复动作和需要保留的上下文。可能涉及：首载与后台刷新、空库与筛空、部分失败、只读/权限不足、会话过期、并发修改、对象删除、慢网、未保存、长任务、批量部分成功。无需为理论状态造复杂状态机。用户看到的结果必须与当前意图及对象一致，不能因旧响应覆盖而误导；写入结果未知时应有查证路径，不能鼓励盲重试。实现中的请求身份、取消、版本核对等机制由 craftwise-frontend 指导。后台刷新不抢焦点、不清草稿；局部更新尽量保留滚动和筛选。后退/前进、对象切换和恢复工作应测试实际连续路径。用冷启动、慢数据和长文本检查闪烁、布局跳动、按钮位移；修复原因，不要隐藏页面。动画说明状态变化，尊重减少动效设置，不用动画掩盖延迟。
 
-方法吸收自 [hueyexe/frontend-agent-skills：信息架构与导航](https://github.com/hueyexe/frontend-agent-skills/tree/2841c079dd8a9c634882227194dc42e25227710d/information-architecture-navigation)及[交互模式](https://github.com/hueyexe/frontend-agent-skills/tree/2841c079dd8a9c634882227194dc42e25227710d/interaction-patterns-components)，MIT，见 [第三方许可](LICENSE.community)。已按通用产品目标重新组织并消除固定检查表及平台假设；来源仅供追溯。
+## 把体验方案做成可评审的原型
+
+先说明原型要解决哪个用户阻碍、要验证什么，以及什么发现会改变方案。比较信息层级可用线框图；跨页或跨角色交接可用流程图或可点击原型；键盘操作、拖拽、等待或中断恢复若是关键疑问，就让相应行为足够真实。视觉保真不等于行为保真。探索原型可以丢弃，不替代较大 UI/UX 调整的实施前高保真确认。
+
+评审按真实任务从入口走到可确认的结果，再走会改变下一步的分支。交代触发条件、系统反馈、下一步与保留的上下文；看不出来的规则用标注，不必为每个状态画一屏。任务确实跨通知、设备、渠道或角色时，画到用户能接续为止，而不是停在当前页面。动效仅在影响理解或操作时标明触发、起止、适用的中断行为和减少动效时的表达。
+
+例如收到「加一键催审」，若尚未确定方案，先判断用户是看不见进度，还是确实无人接手；前者可试验状态与下一步说明，后者才有理由比较催办、派单或升级。若已确认要催办，原型不能只有按钮和成功提示：要能看清谁能催、催给谁、何时可再次催、结果未确认时去哪核实。标明模拟、未覆盖和待验证项；按任务而非点击剧本观察目标用户。原型获批不等于用户可独立完成，更不证明真实业务操作可靠。
+
+原型方法独立归纳自 [GOV.UK 原型指南](https://www.gov.uk/service-manual/design/making-prototypes)、[可用性测试指南](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing)及 [NHS 跨渠道服务标准](https://service-manual.nhs.uk/standards-and-technology/service-standard-points/2-and-3-work-towards-solving-a-whole-problem-and-provide-a-joined-up-experience)。信息架构与交互模式另参考 [hueyexe/frontend-agent-skills：信息架构与导航](https://github.com/hueyexe/frontend-agent-skills/tree/2841c079dd8a9c634882227194dc42e25227710d/information-architecture-navigation)及[交互模式](https://github.com/hueyexe/frontend-agent-skills/tree/2841c079dd8a9c634882227194dc42e25227710d/interaction-patterns-components)，MIT，见 [第三方许可](LICENSE.community)。

@@ -22,7 +22,7 @@ Craftwise 通过精简的常驻工程原则和按需加载的专业知识增强 
 
 ## 安装与使用
 
-本版（Craftwise 0.3.2）仅支持 DSH 0.4.0-alpha.1、0.4.0-rc.1、0.4.0-rc.2 和 0.4.1-alpha.1；安装声明以 [package.json](package.json) 的 `engines.dsh` 为准。CI 检查这四个版本的原生服务集成，源码锁文件以 0.4.1-alpha.1 为基线；请以对应提交的 CI 结果判断已验证版本。DSH 0.3 及更早宿主不再受支持，需要这些版本的用户应继续使用 Craftwise 0.2.x。未来宿主版本仍需按实际发布验证，不保证仅凭 SemVer 范围即可运行。
+本版（Craftwise 0.3.3）仅支持 DSH 0.4.0-alpha.1、0.4.0-rc.1、0.4.0-rc.2 和 0.4.1-alpha.1；安装声明以 [package.json](package.json) 的 `engines.dsh` 为准。CI 检查这四个版本的原生服务集成，源码锁文件以 0.4.1-alpha.1 为基线；请以对应提交的 CI 结果判断已验证版本。DSH 0.3 及更早宿主不再受支持，需要这些版本的用户应继续使用 Craftwise 0.2.x。未来宿主版本仍需按实际发布验证，不保证仅凭 SemVer 范围即可运行。
 
 ### 从源码目录安装
 
